@@ -42,3 +42,15 @@ Lhasa_data.xlsx
 # Derived probability tables (regenerated from the data, leak data values)
 belief_table.csv
 transition_table.csv
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
+*.pdf
+.overleaf/
