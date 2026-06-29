@@ -30,3 +30,15 @@ wandb/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Markdown notes / docs (Obsidian vault, project notes, agent instructions)
+*.md
+.obsidian/
+
+# Industry-partner data (Lhasa) — do not publish
+Lhasa_data.xlsx
+*.xlsx
+
+# Derived probability tables (regenerated from the data, leak data values)
+belief_table.csv
+transition_table.csv
