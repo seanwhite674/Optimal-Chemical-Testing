@@ -1,0 +1,36 @@
+# Requirements for run_nested.py -- the FULL-CHEM rho_(i,t) nested-CV batch job.
+#
+# Derived by tracing the actual import chain, not guessed:
+#   run_nested -> nested -> models -> data -> src_case_based
+#                        -> full_chem -> models, tuned
+#                        -> grids -> full_chem
+#   bellman is NOT vendored here: --policy is fixed to greedy, so it is never imported.
+#
+# Deliberately short. Four packages, all pure CPU, no compiler needed:
+#
+#   numpy       the arithmetic
+#   pandas      Context is built from a DataFrame; every result table is one
+#   openpyxl    NOT optional -- data.load_context calls pd.read_excel on Lhasa_data.xlsx, and pandas
+#               needs this engine for .xlsx. Missing it fails on the first line.
+#   matplotlib  NOT used for plotting here, but src_case_based imports matplotlib.pyplot at module
+#               level and models.py imports from it, so it is pulled in transitively.
+#               run_nested.py sets MPLBACKEND=Agg before importing, so no display is needed.
+#
+# NOT needed, despite appearances:
+#   rdkit       no -- fingerprints AND alert/mechanism groups are all PARSED from the two spreadsheets
+#               by src_case_based, never COMPUTED from structure. Nothing here needs a chemistry
+#               toolkit, even though this is the row that uses every chemical input the panel has.
+#   scipy       no -- not imported anywhere in this chain.
+#   jupyter     no -- the job writes artefacts; nothing here reads them back.
+
+numpy>=1.24
+pandas>=2.0
+openpyxl>=3.1
+matplotlib>=3.7
+
+# tested with:
+#   python     3.13.7
+#   numpy      2.4.6
+#   pandas     3.0.3
+#   openpyxl   3.1.5
+#   matplotlib 3.10.9

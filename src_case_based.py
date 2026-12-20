@@ -15,20 +15,22 @@ def tanimoto(f_star, f_i):
     a_i = int(np.sum(f_i == 1))
     return inter / (a_star + a_i - inter)
 
-def assay_likelihood(v, y_ia, LAMBDA_A, SIGMA2_A):
-    # P(y_a = v | Z=i, a), Gaussian kernel normalised over the two outcomes v in {0,1}
-    g0 = np.exp(-LAMBDA_A / 2 * (0 - y_ia) ** 2 / SIGMA2_A)
-    g1 = np.exp(-LAMBDA_A / 2 * (1 - y_ia) ** 2 / SIGMA2_A)
-    gv = np.exp(-LAMBDA_A / 2 * (v - y_ia) ** 2 / SIGMA2_A)
+def assay_likelihood(v, y_ia, rho):
+    # P(y_t = v | Z=i, t), normalised over the two outcomes v in {0,1}.
+    # rho = rho_t = LAMBDA_A / SIGMA2_A is the per-test reliability (see youden_rho).
+    g0 = np.exp(-rho / 2 * (0 - y_ia) ** 2)
+    g1 = np.exp(-rho / 2 * (1 - y_ia) ** 2)
+    gv = np.exp(-rho / 2 * (v - y_ia) ** 2)
     return gv / (g0 + g1)
 
-def update_on_test(test, v, hist_idx, data , z, w, LAMBDA_A, SIGMA2_A):
-    # returns P(y_a=v | s_0), the posterior weights, and the updated toxicity belief
-    y = [int(data.loc[i, test]) for i in hist_idx]                 # y_{i,a}
-    like = np.array([assay_likelihood(v, y[k], LAMBDA_A, SIGMA2_A) for k in range(len(hist_idx))])
-    P_yv = like@w      # P(y_a=v | s_0)
+def update_on_test(test, v, hist_idx, data , z, w, rho):
+    # returns P(y_t=v | s_0), the posterior weights, and the updated toxicity belief.
+    # rho is the reliability rho_t of this test.
+    y = [int(data.loc[i, test]) for i in hist_idx]                 # y_{i,t}
+    like = np.array([assay_likelihood(v, y[k], rho) for k in range(len(hist_idx))])
+    P_yv = like@w      # P(y_t=v | s_0)
     w_post = np.array([like[k] * w[k] / P_yv for k in range(len(hist_idx))])  # \hat w_i'
-    P_z1 =   w_post@z  # P(z=1 | s_0, y_a)
+    P_z1 =   w_post@z  # P(z=1 | s_0, y_t)
     return P_yv, w_post, P_z1, like
 
 def kl_bernoulli(p, q, eps=1e-12):
@@ -38,9 +40,10 @@ def kl_bernoulli(p, q, eps=1e-12):
     return p * np.log(p / q) + (1 - p) * np.log((1 - p) / (1 - q))
 
 
-def information_gain(test, prior, hist_idx, data , z, w, LAMBDA_A, SIGMA2_A):
-    P_y0, _, P_z1_0, _ = update_on_test(test, 0,  hist_idx, data , z, w, LAMBDA_A, SIGMA2_A)
-    P_y1, _, P_z1_1, _ = update_on_test(test, 1,  hist_idx, data , z, w, LAMBDA_A, SIGMA2_A)
+def information_gain(test, prior, hist_idx, data , z, w, rho):
+    # expected KL info gain of running `test`; rho is the reliability rho_t of this test
+    P_y0, _, P_z1_0, _ = update_on_test(test, 0,  hist_idx, data , z, w, rho)
+    P_y1, _, P_z1_1, _ = update_on_test(test, 1,  hist_idx, data , z, w, rho)
     return P_y0 * kl_bernoulli(P_z1_0, prior) + P_y1 * kl_bernoulli(P_z1_1, prior)
 
 
@@ -82,37 +85,60 @@ def load_mechanism_groups(path, data_ids, sheet_name=0,
     return alerts, class_sets
 
 
-def select_best_test(remaining, hist_idx, data, z, w, LAMBDA_A, SIGMA2_A):
+def youden_rho(df, test_cols, a_col, eps=1e-6, const=None):
+    # per-test reliability rho_t from Youden's J index:
+    #   J_t = sensitivity_t + specificity_t - 1,   m_t = (1 + J_t) / 2,   rho_t = 2 * logit(m_t)
+    # df holds 0/1 test outcomes and the 0/1 target a_col. Returns {test: rho_t}.
+    # const not None -> skip the data and return rho_t = const for every test
+    #   (e.g. const=1 for a uniform-reliability baseline).
+    if const is not None:
+        return {t: float(const) for t in test_cols}
+    pos, neg = df[df[a_col] == 1], df[df[a_col] == 0]
+    rho = {}
+    for t in test_cols:
+        se = pos[t].mean()                          # sensitivity = P(t=1 | A=1)
+        sp = 1 - neg[t].mean()                      # specificity = P(t=0 | A=0)
+        J = se + sp - 1
+        m = min(max((1 + J) / 2, eps), 1 - eps)     # match probability, clipped to stay finite
+        rho[t] = 2 * np.log(m / (1 - m))
+    return rho
+
+
+def select_best_test(remaining, hist_idx, data, z, w, rho):
     # a* = argmax_a IG(a) over the not-yet-run tests; ties go to the first test in `remaining`
+    # rho is a dict {test: rho_t} of per-test reliabilities
     prior = w @ z                                   # P(z=1 | s_t)
-    gains = {a: information_gain(a, prior, hist_idx, data, z, w, LAMBDA_A, SIGMA2_A)
+    gains = {a: information_gain(a, prior, hist_idx, data, z, w, rho[a])
              for a in remaining}
     best = max(remaining, key=lambda a: gains[a])
     return best, gains
 
 
-def run_sequence(x_star, outcomes, fingerprints, hist_idx, data, z, LAMBDA_A, SIGMA2_A, prior_fn,
-                 gamma=1.0, theta=0.5):
+def run_sequence(x_star, outcomes, fingerprints, hist_idx, data, z, rho, prior_fn,
+                 gamma=1.0, theta=0.5, min_tests=0):
     #   0 known tests -> prior belief; then repeatedly pick the best remaining test,
     #   observe its result, and update the belief, until no tests remain OR the KL stopping rule fires.
     # outcomes = {test: 0/1} for the experiment chemical -- taken from `data` for a held-out
     #   row, or typed in by hand for a hypothetical chemical.
+    # rho = {test: rho_t} per-test reliabilities (see youden_rho).
     # prior_fn(x_star, fingerprints, hist_idx) -> initial weights; required (no default prior).
     #   Bind any hyperparameters/data at the call site (lambda / partial / factory).
     # Stopping rule: continue only if max_t EIG(t) >= D_KL(Bern(q_target) || Bern(p_k)).
     #   gamma=1 -> threshold 0, run every test (default); smaller gamma stops earlier.
+    # min_tests: run at least this many tests before the stopping rule can fire (operating
+    #   constraint -- e.g. min_tests=1 never makes a 0-test, purely read-across call).
     weights = []
     w = prior_fn(x_star, fingerprints, hist_idx)   # 0 known tests
     weights.append(w)
     known, remaining, trace = {}, list(outcomes.keys()), []
 
     while remaining:
-        best, gains = select_best_test(remaining, hist_idx, data, z, w, LAMBDA_A, SIGMA2_A)
+        best, gains = select_best_test(remaining, hist_idx, data, z, w, rho)
         p_k = float(w @ z)                                   # current belief P(z=1 | s_k)
-        if gains[best] < stopping_threshold(p_k, gamma, theta):
+        if len(known) >= min_tests and gains[best] < stopping_threshold(p_k, gamma, theta):
             break                                            # best test can't reach the target -> stop
         v = int(outcomes[best]) # observed result of the chosen test
-        _, w, _, _ = update_on_test(best, v, hist_idx, data, z, w, LAMBDA_A, SIGMA2_A)
+        _, w, _, _ = update_on_test(best, v, hist_idx, data, z, w, rho[best])
         weights.append(w)
         known[best] = v
         remaining.remove(best)

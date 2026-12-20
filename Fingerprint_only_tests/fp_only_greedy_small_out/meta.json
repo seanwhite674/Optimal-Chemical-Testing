@@ -1,0 +1,1125 @@
+{
+  "argv": [
+    "run_nested.py",
+    "--loo",
+    "--grid",
+    "small",
+    "--workers",
+    "16",
+    "--threads",
+    "1",
+    "--out",
+    "../../Fingerprint_only_tests/fp_only_greedy_small_out"
+  ],
+  "k": 5,
+  "loo": true,
+  "seed": 0,
+  "workers": 16,
+  "threads": 1,
+  "objective": "brier",
+  "models": [
+    "rho",
+    "rho_t",
+    "rho_it"
+  ],
+  "prior": "chem_prior",
+  "policy": "greedy",
+  "cost": 0.003,
+  "eps": 0.0,
+  "grid": "small",
+  "out": "../../Fingerprint_only_tests/fp_only_greedy_small_out",
+  "resume": false,
+  "strict": false,
+  "N": 167,
+  "study": "fingerprint_only",
+  "lambda_c": 0.0,
+  "mode": "loo",
+  "K": 167,
+  "n_settings": {
+    "rho": 28,
+    "rho_t": 108,
+    "rho_it": 24
+  },
+  "grids": {
+    "rho": {
+      "LAMBDA_F": [
+        2.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "RHO": [
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0,
+        12.0
+      ]
+    },
+    "rho_t": {
+      "LAMBDA_F": [
+        2.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "RHO1": [
+        2.0,
+        4.0,
+        8.0
+      ],
+      "RHO2": [
+        2.0,
+        4.0,
+        8.0
+      ],
+      "RHO3": [
+        2.0,
+        4.0,
+        8.0
+      ]
+    },
+    "rho_it": {
+      "LAMBDA_F": [
+        5.0,
+        10.0
+      ],
+      "LAMBDA_P": [
+        0.0,
+        0.5,
+        2.0
+      ],
+      "RHO0": [
+        8.0,
+        12.0
+      ],
+      "ETA": [
+        0.0,
+        0.9
+      ]
+    }
+  },
+  "held_best": {
+    "rho": 0.10546038320328294,
+    "rho_t": 0.1047181096482528,
+    "rho_it": 0.10405343565200825
+  },
+  "fold_sizes": [
+    {
+      "fold": 0,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 1,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 2,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 3,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 4,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 5,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 6,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 7,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 8,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 9,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 10,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 11,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 12,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 13,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 14,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 15,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 16,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 17,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 18,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 19,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 20,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 21,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 22,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 23,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 24,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 25,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 26,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 27,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 28,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 29,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 30,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 31,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 32,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 33,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 34,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 35,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 36,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 37,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 38,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 39,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 40,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 41,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 42,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 43,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 44,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 45,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 46,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 47,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 48,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 49,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 50,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 51,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 52,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 53,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 54,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 55,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 56,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 57,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 58,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 59,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 60,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 61,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 62,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 63,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 64,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 65,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 66,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 67,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 68,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 69,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 70,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 71,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 72,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 73,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 74,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 75,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 76,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 77,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 78,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 79,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 80,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 81,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 82,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 83,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 84,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 85,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 86,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 87,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 88,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 89,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 90,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 91,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 92,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 93,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 94,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 95,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 96,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 97,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 98,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 99,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 100,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 101,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 102,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 103,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 104,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 105,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 106,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 107,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 108,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 109,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 110,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 111,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 112,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 113,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 114,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 115,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 116,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 117,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 118,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 119,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 120,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 121,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 122,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 123,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 124,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 125,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 126,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 127,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 128,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 129,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 130,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 131,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 132,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 133,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 134,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 135,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 136,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 137,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 138,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 139,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 140,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 141,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 142,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 143,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 144,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 145,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 146,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 147,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 148,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 149,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 150,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 151,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 152,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 153,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 154,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 155,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 156,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 157,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 158,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 159,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 160,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 161,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 162,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 163,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 164,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    },
+    {
+      "fold": 165,
+      "n": 1,
+      "toxic": 0,
+      "non-toxic": 1
+    },
+    {
+      "fold": 166,
+      "n": 1,
+      "toxic": 1,
+      "non-toxic": 0
+    }
+  ],
+  "seconds": {
+    "rho": 73.88825464248657,
+    "rho_t": 233.62465047836304,
+    "rho_it": 1079.2200508117676
+  },
+  "total_seconds": 1479.2149815559387,
+  "failed": {},
+  "versions": {
+    "python": "3.13.7",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3"
+  }
+}

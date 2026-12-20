@@ -1,0 +1,42 @@
+{
+  "Lhasa_data.xlsx": {
+    "bytes": 26798,
+    "origin": "Lhasa_data.xlsx",
+    "sha256": "97226f8a4d7af99dd9c8e2530d77c10075d1407d499c04cc4b60e1df70077ea4"
+  },
+  "Lhasa_data_groups.xlsx": {
+    "bytes": 10734,
+    "origin": "Lhasa_data_groups.xlsx",
+    "sha256": "e878bcdd054787548159b19ad1398e92e199af8e23cde08877edfcfb4e175754"
+  },
+  "Read_Across_src/data.py": {
+    "bytes": 3051,
+    "origin": "Read_Across_src/data.py",
+    "sha256": "135c6ddd087c37850e233102f8d4a51ec27ef38b74c928473b023991306e1b3c"
+  },
+  "Read_Across_src/full_chem.py": {
+    "bytes": 23956,
+    "origin": "Read_Across_src/full_chem.py",
+    "sha256": "2f162649433a9c9ba2f90bbd1f58d5672fdfb0a4dcbdde64e4f3655bb969dda3"
+  },
+  "Read_Across_src/models.py": {
+    "bytes": 28280,
+    "origin": "Read_Across_src/models.py",
+    "sha256": "623f810e0a2cc64463c9baf8ca97f0979bf65634de549de8022a8a7c46e5717a"
+  },
+  "Read_Across_src/tuned.py": {
+    "bytes": 9110,
+    "origin": "Read_Across_src/tuned.py",
+    "sha256": "fb9d7c76752d314bc9c87160d7d79925625b74995cc3935fda199c340c536818"
+  },
+  "Read_Across_src/verify.py": {
+    "bytes": 18345,
+    "origin": "Read_Across_src/verify.py",
+    "sha256": "1219b3d46e42be33acab90405aa842a0fca191557b092bf4a0909fa64273610e"
+  },
+  "src_case_based.py": {
+    "bytes": 7770,
+    "origin": "src_case_based.py",
+    "sha256": "9197f7430bdc111891b070c14044e06f77a15f8116438c6cf08b9c5cff2eb512"
+  }
+}

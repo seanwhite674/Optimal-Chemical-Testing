@@ -1,0 +1,66 @@
+no-alerts gate (fingerprint_only.verify_fp)
+
+====================================================================================================
+FINGERPRINT-ONLY nested CV   N = 167   folds = 167   LOO
+  policy greedy   prior chem_prior with LAMBDA_C = 0   grid wide   objective brier   strict False   workers 64
+  settings: rho 63, rho_t 3087, rho_it 2520
+  library: inner tr\{i}, outer tr  -> 165 / 166 analogues
+
+LOO-tuned reference (full-panel grid search, the number nesting is charged against)
+  rho         63 settings -> brier 0.1055   {'LAMBDA_F': 5, 'RHO': 4}   [4s]
+  rho_t     3087 settings -> brier 0.1027   {'LAMBDA_F': 8, 'RHO1': 2, 'RHO2': 8, 'RHO3': 4}   [7s]
+  rho_it    2520 settings -> brier 0.0996   {'LAMBDA_F': 8, 'LAMBDA_P': 2, 'RHO0': 8, 'ETA': 0.9}   [23s]
+
+rho  (63 settings x 167 folds)
+  inner search 37s of 37s total (99% compute, rest is worker startup and assembly); 0.223 core-s per fit
+  -> brier 0.1242  xent 0.4058  acc 0.8443  assays 1.8323   [37s]  saved nested_rho.pkl
+
+rho_t  (3087 settings x 167 folds)
+  inner search 1653s of 1653s total (100% compute, rest is worker startup and assembly); 0.205 core-s per fit
+  -> brier 0.1349  xent 0.5543  acc 0.8263  assays 1.6946   [1653s]  saved nested_rho_t.pkl
+
+rho_it  (2520 settings x 167 folds)
+  inner search 7730s of 7731s total (100% compute, rest is worker startup and assembly); 1.176 core-s per fit
+  -> brier 0.1201  xent 0.4374  acc 0.8443  assays 2.0120   [7731s]  saved nested_rho_it.pkl
+
+====================================================================================================
+OPTIMISM -- pooled out-of-fold against this run's own LOO-tuned number. Positive means the
+LOO number was flattering; expect it to grow with the number of settings searched.
+
+ model  settings searched  LOO-tuned brier  nested brier  optimism  nested xent  nested acc  nested assays  distinct fold settings
+   rho                 63           0.1055        0.1242    0.0187       0.4058      0.8443         1.8323                       3
+ rho_t               3087           0.1027        0.1349    0.0322       0.5543      0.8263         1.6946                      14
+rho_it               2520           0.0996        0.1201    0.0205       0.4374      0.8443         2.0120                      13
+
+====================================================================================================
+CHOSEN SETTINGS, commonest first. A single setting winning most folds means the objective
+surface has a real optimum; a thin spread means it is flat and any one-shot 'tuned' value
+was arbitrary. Watch LAMBDA_F in particular -- it is the only prior axis, so a wide spread
+there says the fingerprint scale is barely identified.
+
+rho  (3 distinct settings over 167 folds; top setting took 90%)
+ LAMBDA_F  RHO  folds    share
+      5.0  4.0    151 0.904192
+      8.0  4.0     13 0.077844
+     10.0  2.0      3 0.017964
+
+rho_t  (14 distinct settings over 167 folds; top setting took 80%)
+ LAMBDA_F  RHO1  RHO2  RHO3  folds    share
+      8.0   2.0   8.0   4.0    134 0.802395
+      8.0   4.0  12.0   4.0     10 0.059880
+     15.0   2.0   1.0   8.0      6 0.035928
+      5.0   2.0   4.0   4.0      4 0.023952
+      8.0   1.0   8.0   4.0      3 0.017964
+      5.0   2.0   6.0   4.0      2 0.011976
+
+rho_it  (13 distinct settings over 167 folds; top setting took 67%)
+ LAMBDA_F  LAMBDA_P  RHO0  ETA  folds    share
+      8.0       2.0   8.0  0.9    112 0.670659
+      8.0       8.0   8.0  0.0     38 0.227545
+     10.0       8.0   8.0  0.0      4 0.023952
+      8.0       1.0  12.0  0.9      3 0.017964
+     10.0       8.0  16.0  0.0      2 0.011976
+      8.0       1.0  16.0  0.5      1 0.005988
+
+PER-FOLD outer Brier is NOT MEANINGFUL under leave-one-out: each fold holds one
+chemical, so its 'Brier' is that chemical's squared error. Read the pooled number.

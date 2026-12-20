@@ -1,0 +1,64 @@
+====================================================================================================
+BELLMAN nested CV   N = 167   folds = 167   LOO
+  prior chem_prior   objective brier   cost c = 0.003   strict False   workers 32
+  settings: rho 168, rho_t 8232, rho_it 864
+  library: inner tr\{i}, outer tr  -> 165 / 166 analogues
+
+LOO-tuned reference (full-panel grid search, the number nesting is charged against)
+  rho        168 settings -> brier 0.1031   {'LAMBDA_F': 5, 'LAMBDA_C': 4, 'ALPHA': 0.1, 'RHO': 4}   [1s]
+  rho_t     8232 settings -> brier 0.1029   {'LAMBDA_F': 5, 'LAMBDA_C': 4, 'ALPHA': 0.1, 'RHO1': 2, 'RHO2': 4, 'RHO3': 4}   [23s]
+  rho_it     864 settings -> brier 0.0923   {'LAMBDA_F': 5, 'LAMBDA_C': 8, 'ALPHA': 0.1, 'LAMBDA_P': 0.5, 'RHO0': 12, 'ETA': 0.9}   [12s]
+
+rho  (168 settings x 167 folds)
+  inner search 101s of 101s total (100% compute, rest is worker startup and assembly); 0.115 core-s per fit
+  -> brier 0.1152  xent 0.3675  acc 0.8383  assays 1.7126   [101s]  saved bellman_rho.pkl
+
+rho_t  (8232 settings x 167 folds)
+  inner search 3703s of 3703s total (100% compute, rest is worker startup and assembly); 0.086 core-s per fit
+  -> brier 0.1497  xent 0.6288  acc 0.7964  assays 1.5808   [3703s]  saved bellman_rho_t.pkl
+
+rho_it  (864 settings x 167 folds)
+  inner search 1854s of 1854s total (100% compute, rest is worker startup and assembly); 0.411 core-s per fit
+  -> brier 0.1096  xent 0.3709  acc 0.8503  assays 1.9222   [1854s]  saved bellman_rho_it.pkl
+
+====================================================================================================
+OPTIMISM -- pooled out-of-fold against this run's own LOO-tuned number. Positive means the
+LOO number was flattering; expect it to grow with the number of settings searched.
+
+ model  settings searched  LOO-tuned brier  nested brier  optimism  nested xent  nested acc  nested assays  distinct fold settings
+   rho                168           0.1031        0.1152    0.0121       0.3675      0.8383         1.7126                       4
+ rho_t               8232           0.1029        0.1497    0.0468       0.6288      0.7964         1.5808                      13
+rho_it                864           0.0923        0.1096    0.0173       0.3709      0.8503         1.9222                       6
+
+====================================================================================================
+CHOSEN SETTINGS, commonest first. A single setting winning most folds means the objective
+surface has a real optimum; a thin spread means it is flat and any one-shot 'tuned' value
+was arbitrary.
+
+rho  (4 distinct settings over 167 folds; top setting took 97%)
+ LAMBDA_F  LAMBDA_C  ALPHA  RHO  folds    share
+      5.0       4.0    0.1  4.0    162 0.970060
+      2.0       8.0    0.1  4.0      2 0.011976
+     10.0       1.0    0.1  2.0      2 0.011976
+      5.0       1.0    0.1  4.0      1 0.005988
+
+rho_t  (13 distinct settings over 167 folds; top setting took 68%)
+ LAMBDA_F  LAMBDA_C  ALPHA  RHO1  RHO2  RHO3  folds    share
+      5.0       4.0    0.1   2.0   4.0   4.0    113 0.676647
+      2.0       8.0    0.1   4.0   4.0   8.0     22 0.131737
+     10.0       4.0    0.1   0.5  12.0   6.0     14 0.083832
+      5.0       4.0    0.1   2.0   4.0   6.0      4 0.023952
+      2.0       8.0    0.1   4.0   4.0   6.0      3 0.017964
+     20.0       1.0    0.1   6.0   0.5  12.0      2 0.011976
+
+rho_it  (6 distinct settings over 167 folds; top setting took 65%)
+ LAMBDA_F  LAMBDA_C  ALPHA  LAMBDA_P  RHO0  ETA  folds    share
+      5.0       8.0    0.1       0.5  12.0  0.9    108 0.646707
+      5.0       8.0    0.1       2.0   8.0  0.9     48 0.287425
+      2.0       4.0    0.5       0.5  12.0  0.5      6 0.035928
+      2.0       4.0    0.5       0.5  24.0  0.9      3 0.017964
+      5.0       4.0    0.5       0.5  12.0  0.9      1 0.005988
+      5.0       8.0    0.1       2.0  12.0  0.9      1 0.005988
+
+PER-FOLD outer Brier is NOT MEANINGFUL under leave-one-out: each fold holds one
+chemical, so its 'Brier' is that chemical's squared error. Read the pooled number.

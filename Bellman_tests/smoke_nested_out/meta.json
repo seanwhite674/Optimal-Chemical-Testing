@@ -1,0 +1,149 @@
+{
+  "argv": [
+    "c:\\proj\\MMSC_THESIS\\Read_Across_src\\run_bellman_nested.py",
+    "--k",
+    "5",
+    "--grid",
+    "tiny",
+    "--workers",
+    "4",
+    "--threads",
+    "1",
+    "--out",
+    "c:\\proj\\MMSC_THESIS\\Bellman_tests\\smoke_nested_out"
+  ],
+  "k": 5,
+  "loo": false,
+  "seed": 0,
+  "workers": 4,
+  "threads": 1,
+  "objective": "brier",
+  "models": [
+    "rho",
+    "rho_t",
+    "rho_it"
+  ],
+  "prior": "chem_prior",
+  "cost": 0.003,
+  "grid": "tiny",
+  "out": "c:\\proj\\MMSC_THESIS\\Bellman_tests\\smoke_nested_out",
+  "resume": false,
+  "strict": false,
+  "N": 167,
+  "policy": "bellman",
+  "mode": "kfold",
+  "K": 5,
+  "n_settings": {
+    "rho": 2,
+    "rho_t": 2,
+    "rho_it": 2
+  },
+  "grids": {
+    "rho": {
+      "LAMBDA_F": [
+        5.0
+      ],
+      "LAMBDA_C": [
+        4.0
+      ],
+      "ALPHA": [
+        0.1
+      ],
+      "RHO": [
+        2.0,
+        4.0
+      ]
+    },
+    "rho_t": {
+      "LAMBDA_F": [
+        5.0
+      ],
+      "LAMBDA_C": [
+        4.0
+      ],
+      "ALPHA": [
+        0.1
+      ],
+      "RHO1": [
+        2.0
+      ],
+      "RHO2": [
+        6.0
+      ],
+      "RHO3": [
+        2.0,
+        4.0
+      ]
+    },
+    "rho_it": {
+      "LAMBDA_F": [
+        5.0
+      ],
+      "LAMBDA_C": [
+        4.0
+      ],
+      "ALPHA": [
+        0.1
+      ],
+      "LAMBDA_P": [
+        0.0,
+        0.5
+      ],
+      "RHO0": [
+        8.0
+      ],
+      "ETA": [
+        0.9
+      ]
+    }
+  },
+  "held_best": {
+    "rho": 0.10313321784650557,
+    "rho_t": 0.10365590833690372,
+    "rho_it": 0.09980500686343834
+  },
+  "fold_sizes": [
+    {
+      "fold": 0,
+      "n": 34,
+      "toxic": 27,
+      "non-toxic": 7
+    },
+    {
+      "fold": 1,
+      "n": 34,
+      "toxic": 27,
+      "non-toxic": 7
+    },
+    {
+      "fold": 2,
+      "n": 34,
+      "toxic": 27,
+      "non-toxic": 7
+    },
+    {
+      "fold": 3,
+      "n": 33,
+      "toxic": 27,
+      "non-toxic": 6
+    },
+    {
+      "fold": 4,
+      "n": 32,
+      "toxic": 26,
+      "non-toxic": 6
+    }
+  ],
+  "seconds": {
+    "rho": 5.428193092346191,
+    "rho_t": 5.177684783935547,
+    "rho_it": 8.330806016921997
+  },
+  "total_seconds": 35.0759756565094,
+  "failed": {},
+  "versions": {
+    "python": "3.13.7",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3"
+  }
+}

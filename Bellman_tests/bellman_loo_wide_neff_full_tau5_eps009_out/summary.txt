@@ -1,0 +1,40 @@
+====================================================================================================
+BELLMAN nested CV   N = 167   folds = 167   LOO
+  prior chem_prior   objective brier   cost c = 0.003   eps = 0.09   strict False   workers 32
+  link neff_full   TAU = 5   rho = RHO0 * s * g(2a-1 ; ETA)   -- s on the WHOLE link
+  s = (n_eff-1)/(n_eff-1+5), so n_eff = 6 is half strength
+  stop reward -max(p(1-p) - 0.09, 0): confident once p <= 0.1000 or p >= 0.9000
+  settings: rho_it 1440
+  library: inner tr\{i}, outer tr  -> 165 / 166 analogues
+
+LOO-tuned reference (full-panel grid search, the number nesting is charged against)
+  rho_it    1440 settings -> brier 0.0863   {'LAMBDA_F': 5, 'LAMBDA_C': 8, 'ALPHA': 0.1, 'LAMBDA_P': 2, 'RHO0': 24, 'ETA': 0.5}   [37s]
+  SELF-CHECK: rho_it LOO-tuned 0.08629 matches the pinned 0.08629 for ('wide', 'neff_full', 5.0, 0.09) ✓
+
+rho_it  (1440 settings x 167 folds)
+  inner search 4649s of 4650s total (100% compute, rest is worker startup and assembly); 0.619 core-s per fit
+  -> brier 0.0981  xent 0.3375  acc 0.8563  assays 1.7425   [4650s]  saved bellman_rho_it.pkl
+
+====================================================================================================
+OPTIMISM -- pooled out-of-fold against this run's own LOO-tuned number. Positive means the
+LOO number was flattering; expect it to grow with the number of settings searched.
+
+ model  settings searched  LOO-tuned brier  nested brier  optimism  nested xent  nested acc  nested assays  distinct fold settings
+rho_it               1440           0.0863        0.0981    0.0118       0.3375      0.8563         1.7425                      11
+
+====================================================================================================
+CHOSEN SETTINGS, commonest first. A single setting winning most folds means the objective
+surface has a real optimum; a thin spread means it is flat and any one-shot 'tuned' value
+was arbitrary.
+
+rho_it  (11 distinct settings over 167 folds; top setting took 72%)
+ LAMBDA_F  LAMBDA_C  ALPHA  LAMBDA_P  RHO0  ETA  folds    share
+      5.0       8.0    0.1       2.0  24.0 0.50    120 0.718563
+      5.0       8.0    0.1       2.0  24.0 0.75     22 0.131737
+      5.0       4.0    0.1       0.5  24.0 0.50      9 0.053892
+      5.0       8.0    0.1       2.0  24.0 0.90      4 0.023952
+      5.0       4.0    0.1       0.5  24.0 0.75      3 0.017964
+      5.0       4.0    0.1       2.0  24.0 0.50      3 0.017964
+
+PER-FOLD outer Brier is NOT MEANINGFUL under leave-one-out: each fold holds one
+chemical, so its 'Brier' is that chemical's squared error. Read the pooled number.

@@ -1,0 +1,36 @@
+# Requirements for run_bellman_nested.py -- the Bellman nested-CV batch job.
+#
+# Derived by tracing the actual import chain, not guessed:
+#   run_bellman_nested -> bellman_nested -> bellman -> models -> data -> src_case_based
+#
+# Deliberately short. Four packages, all pure CPU, no compiler needed:
+#
+#   numpy       the arithmetic
+#   pandas      Context is built from a DataFrame; every result table is one
+#   openpyxl    NOT optional -- data.load_context calls pd.read_excel on Lhasa_data.xlsx, and pandas
+#               needs this engine for .xlsx. Missing it fails on the first line.
+#   matplotlib  NOT used for plotting here, but src_case_based imports matplotlib.pyplot at module
+#               level and models.py imports from it, so it is pulled in transitively.
+#               run_bellman_nested.py sets MPLBACKEND=Agg before importing, so no display is needed.
+#
+# NOT needed, despite appearances:
+#   rdkit       no -- fingerprints are parsed from the spreadsheet by src_case_based.parse_fingerprint,
+#               never computed.
+#   scipy       no -- not imported anywhere in this chain. The paired bootstrap against the greedy
+#               predictions is a laptop-side follow-up, not part of this job.
+#   jupyter     no -- the notebook only reads the artefacts this job writes.
+#
+# Versions below are what it was developed and tested against. The lower bounds are the loose
+# constraints that actually matter.
+
+numpy>=1.24
+pandas>=2.0
+openpyxl>=3.1
+matplotlib>=3.7
+
+# tested with:
+#   python    3.13.7
+#   numpy     2.4.6
+#   pandas    3.0.3
+#   openpyxl  3.1.5
+#   matplotlib 3.10.9

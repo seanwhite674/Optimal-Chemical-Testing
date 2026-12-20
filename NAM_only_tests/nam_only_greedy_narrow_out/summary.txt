@@ -1,0 +1,60 @@
+====================================================================================================
+NAM-ONLY nested CV   N = 167   folds = 167   LOO
+  policy greedy   prior uniform   grid narrow   objective brier   strict False   workers 16
+  settings: rho 7, rho_t 343, rho_it 36
+  library: inner tr\{i}, outer tr  -> 165 / 166 analogues
+
+LOO-tuned reference (full-panel grid search, the number nesting is charged against)
+  rho          7 settings -> brier 0.1115   {'RHO': 6}   [8s]
+  rho_t      343 settings -> brier 0.1115   {'RHO1': 4, 'RHO2': 6, 'RHO3': 6}   [25s]
+  rho_it      36 settings -> brier 0.1057   {'LAMBDA_P': 2, 'RHO0': 24, 'ETA': 0.9}   [38s]
+  = Read_Across_src/tuned.py SCORES for the uniform column, all 3 models ✓
+
+rho  (7 settings x 167 folds)
+  inner search 39s of 39s total (99% compute, rest is worker startup and assembly); 0.528 core-s per fit
+  -> brier 0.1116  xent 0.3703  acc 0.8623  assays 1.8144   [39s]  saved nested_rho.pkl
+
+rho_t  (343 settings x 167 folds)
+  inner search 443s of 444s total (100% compute, rest is worker startup and assembly); 0.124 core-s per fit
+  -> brier 0.1187  xent 0.3951  acc 0.8144  assays 1.8743   [444s]  saved nested_rho_t.pkl
+
+rho_it  (36 settings x 167 folds)
+  inner search 1276s of 1279s total (100% compute, rest is worker startup and assembly); 3.397 core-s per fit
+  -> brier 0.1141  xent 0.3633  acc 0.8623  assays 2.8922   [1279s]  saved nested_rho_it.pkl
+
+====================================================================================================
+OPTIMISM -- pooled out-of-fold against this run's own LOO-tuned number. Positive means the
+LOO number was flattering; expect it to grow with the number of settings searched.
+
+ model  settings searched  LOO-tuned brier  nested brier  optimism  nested xent  nested acc  nested assays  distinct fold settings
+   rho                  7           0.1115        0.1116    0.0001       0.3703      0.8623         1.8144                       2
+ rho_t                343           0.1115        0.1187    0.0073       0.3951      0.8144         1.8743                       7
+rho_it                 36           0.1057        0.1141    0.0083       0.3633      0.8623         2.8922                       3
+
+====================================================================================================
+CHOSEN SETTINGS, commonest first. A single setting winning most folds means the objective
+surface has a real optimum; a thin spread means it is flat and any one-shot 'tuned' value
+was arbitrary.
+
+rho  (2 distinct settings over 167 folds; top setting took 90%)
+ RHO  folds    share
+ 6.0    151 0.904192
+ 8.0     16 0.095808
+
+rho_t  (7 distinct settings over 167 folds; top setting took 78%)
+ RHO1  RHO2  RHO3  folds    share
+  4.0   6.0   6.0    130 0.778443
+  2.0   6.0   4.0     18 0.107784
+  6.0   6.0   6.0      9 0.053892
+  4.0   8.0   8.0      5 0.029940
+  4.0   8.0   6.0      3 0.017964
+  4.0   6.0   8.0      1 0.005988
+
+rho_it  (3 distinct settings over 167 folds; top setting took 65%)
+ LAMBDA_P  RHO0  ETA  folds    share
+      2.0  12.0  0.0    108 0.646707
+      2.0  24.0  0.9     37 0.221557
+      2.0  24.0  0.0     22 0.131737
+
+PER-FOLD outer Brier is NOT MEANINGFUL under leave-one-out: each fold holds one
+chemical, so its 'Brier' is that chemical's squared error. Read the pooled number.
