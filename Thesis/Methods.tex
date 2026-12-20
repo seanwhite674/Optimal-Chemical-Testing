@@ -1,0 +1,1073 @@
+\chapter{Methods}
+\label{chap:methods}
+
+This chapter develops the probabilistic and sequential decision-making framework used throughout this thesis. We extend the baseline read-across model of~\cite{case_guided_assay_planning} to better incorporate chemical context. The resulting belief model is then embedded within adaptive information-acquisition policies, considering both myopic and non-myopic decision making, before the framework is illustrated with a synthetic example.
+
+\section{Notation and information state}
+\label{sec:notation_information_state}
+Before introducing the read-across model and acquisition policies, we establish the
+notation used throughout this chapter. The notation is summarised in~\cref{tab:notation_general}.
+
+The index~\(i\in\{1,\ldots,N\}\) denotes a historical chemical, while the
+superscript~\({}^\ast\) denotes the candidate chemical. Historical NAM outcomes~\(y_{i,t}\) and toxicity labels~\(z_i\) are observed quantities contained in the
+historical dataset~\(\mathcal{D}_0\). For the candidate chemical,
+\(Y_t^\ast\) and \(Z^\ast\) denote the corresponding random NAM and toxicity
+outcomes, with lower-case \(y_t^\ast\) and \(z^\ast\) denoting their realised
+values. Throughout, \(t\) indexes an individual NAM, treated as an information
+source that may be acquired sequentially.
+
+We now define the sequential information state for the chemical-testing problem.
+Let \(\mathcal{T}\) denote the finite set of NAMs available for the candidate
+chemical. At decision step \(k\), exactly \(k\) NAM outcomes have been observed,
+with \(k=0\) corresponding to the initial state before any NAM has been performed.
+Let
+\[
+    \mathcal{O}_k=(t_1,\ldots,t_k)
+\]
+denote the ordered sequence of NAMs observed up to decision step \(k\), where
+\(t_r\neq t_s\) for \(r\neq s\). The set of NAMs that remain available for
+selection is therefore
+\begin{equation}
+    \mathcal{U}_k
+    =
+    \mathcal{T}\setminus\{t_1,\ldots,t_k\}.
+\end{equation}
+
+For this problem, the initial information state is the historical dataset,
+\begin{equation}
+    s_0 = \mathcal{D}_0.
+\end{equation}
+This information remains known throughout the sequential testing process and is
+therefore treated as implicit conditioning information. At decision step \(k\),
+we write the state as
+\begin{equation}
+\label{eqn:s_k_state}
+    s_k
+    =
+    \left(
+        \mathcal{O}_k,
+        (y_{t_1}^{\ast},\ldots,y_{t_k}^{\ast})
+    \right),
+\end{equation}
+with the understanding that \(\mathcal{D}_0\) is available at every state through
+the initial information \(s_0\).
+
+\begin{table}[h!]
+\footnotesize
+\centering
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    p{0.12\textwidth}
+    p{0.12\textwidth}
+    p{0.45\textwidth}
+    p{0.20\textwidth}
+    @{}
+}
+\hline
+\multicolumn{4}{@{}l}{\textbf{Historical and candidate quantities}} \\
+\hline
+
+\textbf{Historical} &
+\textbf{Candidate} &
+\textbf{Definition} &
+\textbf{Domain} \\
+\hline
+
+\(N\)
+&
+\textemdash
+&
+Number of historical chemicals
+&
+\(N\in\mathbb{N}\) \\
+
+\(i\)
+&
+\({}^\ast\)
+&
+Historical-chemical index and candidate-chemical identifier
+&
+\(i\in\{1,\ldots,N\}\) \\
+
+\(y_{i,t}\)
+&
+\(Y_t^\ast,\,y_t^\ast\)
+&
+Outcome of NAM \(t\). For the candidate, \(Y_t^\ast\) is the
+random outcome and \(y_t^\ast\) is its realisation.
+&
+\(\{0,1\}\) \\
+
+% \(\mathbf{y}_i\)
+% &
+% \textemdash
+% &
+% Vector of historical NAM outcomes for chemical \(i\)
+% &
+% \(\mathbf{y}_i
+% =(y_{i,t})_{t\in\mathcal{T}}
+% \in\{0,1\}^{|\mathcal{T}|}\) \\
+
+\(z_i\)
+&
+\(Z^\ast,\,z^\ast\)
+&
+Toxicity label. For the candidate, \(Z^\ast\) is the random
+toxicity and \(z^\ast\) is its realisation.
+&
+\(\{0,1\}\) \\
+
+\(\mathcal{D}_0\)
+&
+\textemdash
+&
+Historical dataset
+&
+\(\mathcal{D}_0
+=
+\{(\mathbf{y}_i,z_i)\}_{i=1}^{N}\) \\
+
+\hline
+\end{tabularx}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    p{0.20\textwidth}
+    X
+    p{0.25\textwidth}
+    @{}
+}
+\multicolumn{3}{@{}l}{\textbf{Sequential quantities}} \\
+\hline
+
+\textbf{Symbol} &
+\textbf{Definition} &
+\textbf{Domain} \\
+\hline
+
+\(\mathcal{T}\)
+&
+Finite set of available NAMs
+&
+\(|\mathcal{T}|<\infty\) \\
+
+\(t\)
+&
+Individual NAM
+&
+\(t\in\mathcal{T}\) \\
+
+\(k\)
+&
+Sequential decision step
+&
+\(k\in\{0,\ldots,|\mathcal{T}|\}\) \\
+
+\(\mathcal{O}_k\)
+&
+Ordered NAMs observed by decision step \(k\)
+&
+\(\mathcal{O}_k=(t_1,\ldots,t_k)\) \\
+
+\(\mathcal{U}_k\)
+&
+NAMs remaining at decision step \(k\)
+&
+\(\mathcal{U}_k
+=
+\mathcal{T}\setminus\{t_1,\ldots,t_k\}\) \\
+
+\(s_k\)
+&
+Information available at decision step \(k\)
+&
+\(s_k=
+\left(
+\mathcal{O}_k,
+(y_{t_1}^{\ast},\ldots,y_{t_k}^{\ast})
+\right)\) \\
+\end{tabularx}
+
+\caption[General belief model notation]{General notation for the historical data, candidate chemical,
+and sequential decision-making framework.}
+\label{tab:notation_general}
+\end{table}
+
+
+\section{Read-across belief model}
+\label{sec:read-across_belief_update}
+
+Having established the notation, we now construct the probabilistic read-across
+belief model used to infer candidate toxicity from the historical dataset. The model represents
+the candidate through a distribution over historical analogues, with each analogue
+contributing its known toxicity label according to its current plausibility.
+
+The model is developed in three stages. We first introduce a baseline formulation
+with uniform analogue plausibility and a common NAM transfer strength. We then use
+candidate-specific chemical information to construct a non-uniform analogue
+distribution, before allowing NAM transferability itself to vary according to local
+chemical context.
+
+\subsection{Uniform prior and global NAM transfer}
+\label{sec:Case_Guided_Framework_Uniform}
+
+The baseline model represents uncertainty about the candidate chemical through a
+probability distribution over the historical chemicals. Following the construction
+in~\cite{case_guided_assay_planning}, we introduce a latent analogue index
+\begin{equation}
+    H \in \{1,\ldots,N\},
+\end{equation}
+where \(H=i\) denotes the hypothesis that historical chemical \(i\) provides the
+relevant analogue for the candidate.
+
+Initially, no candidate-specific chemical information is used to distinguish
+between the historical chemicals. The analogue distribution is therefore uniform,
+\begin{equation}
+\label{eqn:initial_case_weights}
+    w_i^{(0)}
+    =
+    \mathbb{P}(H=i \mid s_0)
+    =
+    \frac{1}{N},
+    \qquad
+    \sum_{i=1}^{N} w_i^{(0)} = 1.
+\end{equation}
+Let \(z_i\in\{0,1\}\) denote the known toxicity label of historical chemical \(i\).
+Following~\cite{case_guided_assay_planning}, we assume
+\begin{equation}
+    \mathbb{P}(Z^\ast=1\mid H=i)=z_i,
+\end{equation}
+so that conditional on \(H=i\), the candidate inherits the observed toxicity label
+of that analogue. Marginalising over the analogue distribution gives the initial
+toxicity belief
+\begin{equation}
+\label{eqn:initial_toxicity_belief}
+    \mathbb{P}(Z^\ast=1\mid s_0)
+    =
+    \sum_{i=1}^{N} w_i^{(0)} z_i.
+\end{equation}
+Under the uniform prior, this is simply the proportion of toxic chemicals in the
+historical dataset. A chemically informed initial analogue distribution is introduced
+in~\cref{sec:Chemical_Prior_methods}.
+
+As NAM outcomes are observed for the candidate, the analogue distribution is
+updated according to how consistent each historical chemical is with the new
+evidence. Before defining this update, we first state the modelling assumption
+made regarding NAM outcomes. For a fixed chemical, NAM outcomes are assumed to be deterministic. Consequently, if the candidate chemical were an exact duplicate of historical chemical \(i\),
+the outcome of \(t\) would satisfy
+\begin{equation}
+\mathbb{P}(Y_t^\ast = y \mid H=i,t)
+=
+\mathbf{1}\{y=y_{i,t}\}.
+\end{equation}
+In our setting, however, the candidate is generally not an exact duplicate of a
+historical chemical. The historical database instead provides a collection of
+analogues whose observed NAM responses may transfer imperfectly to the candidate.
+
+For \(t\in\mathcal U_k\), conditional on historical analogue \(H=i\), we model
+this transfer through the likelihood
+\begin{equation}
+\label{eqn:likelihood_per_analogue}
+\mathbb{P}(Y_t^\ast = y_t^\ast \mid H=i,t,s_k)
+=
+\frac{\exp\!\left(-\frac{\rho}{2}(y_t^\ast-y_{i,t})^2\right)}
+{\sum_{\bar y \in \{0,1\}}
+\exp\!\left(-\frac{\rho}{2}(\bar y-y_{i,t})^2\right)}.
+\end{equation}
+Conditioning on \(H=i\) fixes the reference analogue. The likelihood therefore describes how strongly the NAM outcome \(y_{i,t}\) of analogue \(i\) is expected to transfer to the candidate chemical, with this transfer controlled by the parameter \(\rho\). In the baseline formulation introduced in
+\cite{case_guided_assay_planning}, \(\rho\) is a single global transfer-strength parameter shared across all historical analogues and NAMs. In \cref{sec:rho_formulation}, we relax this assumption by allowing the transfer strength to vary across analogues and NAMs according to local chemical context.
+
+Since \(Y_t^\ast \in \{0,1\}\), the likelihood simplifies to a Bernoulli distribution,
+\begin{equation}
+\mathbb{P}(Y_t^\ast = y_t^\ast \mid H=i, t, s_k)
+=
+\begin{cases}
+\dfrac{1}{1+\exp(-\rho/2)}, & y_t^\ast = y_{i,t}, \\[8pt]
+\dfrac{\exp(-\rho/2)}{1+\exp(-\rho/2)}, & y_t^\ast \neq y_{i,t}.
+\end{cases}
+\end{equation}
+Thus, as \(\rho\to0\), the likelihood becomes uniform over \(\{0,1\}\), so the
+analogue provides no information about the candidate NAM outcome. As
+\(\rho\to\infty\), the model approaches the hard-match limit,
+\(\mathbb{P}(Y_t^\ast=y_{i,t}\mid H=i,t,s_k)=1\), corresponding to perfect
+transfer of the analogue's NAM response. Conversely, as \(\rho\to-\infty\), the
+model approaches the hard-mismatch limit, \(\mathbb{P}(Y_t^\ast\neq y_{i,t}\mid H=i,t,s_k)=1\), in which the analogue's NAM response transfers in the opposite direction.
+
+Having defined the analogue-specific transfer likelihood in~\cref{eqn:likelihood_per_analogue}, we marginalise over the analogue weights to account for the current plausibility of each historical chemical,
+\begin{equation}
+\label{eqn:marginalised_likelihood}
+\mathbb{P}(Y_t^\ast = y_t^{\ast} \mid s_k, t)
+=
+\sum_{i=1}^{N}
+\mathbb{P}(Y_t^\ast = y_t^{\ast} \mid H=i, t, s_k)\,
+\underbrace{\mathbb{P}(H=i \mid s_k)}_{\textstyle w_i^{(k)}}.
+\end{equation}
+Once \(y_t^\ast\) is observed, the analogue weights are updated by Bayes' rule,
+\begin{equation}
+\label{eqn:updated_weights}
+w_i^{k+1, t, y_t^\ast}
+=
+\mathbb{P}(H=i \mid y_t^\ast, t, s_k)
+=
+\frac{
+\mathbb{P}(y_t^\ast \mid H=i, t, s_k)\, w_i^{(k)}
+}{
+\mathbb{P}(Y_t^\ast = y_t^\ast \mid s_k, t)
+}.
+\end{equation}
+The corresponding posterior toxicity belief is then
+\begin{align}
+\label{eqn:posterior_toxicity}
+\mathbb{P}(Z^\ast=1\mid y_t^\ast,t,s_k)
+&=
+\sum_{i=1}^{N}
+\mathbb{P}\left(Z^\ast = 1 \mid H = i\right)
+\mathbb{P}(H=i\mid y_t^\ast,t,s_k), \\
+&=
+\sum_{i=1}^{N} z_i w_i^{k+1,t,y_t^\ast}.
+\end{align}
+Thus, each NAM observation updates the candidate toxicity belief by changing the
+relative plausibility of the historical analogues. 
+
+% The notation specific to the
+% read-across model is summarised in~\cref{tab:notation_read_across}.
+
+
+% % ============================================================
+% % Case-guided model
+% % ============================================================
+
+% \begin{table}[H]
+% \footnotesize
+% \centering
+% \begin{tabular}{p{0.15\textwidth} p{0.4\textwidth} p{0.31\textwidth}}
+% \hline
+% \textbf{Symbol} & \textbf{Definition} & \textbf{Domain} \\
+% \hline
+
+% $H$
+% & Latent historical-case identity
+% & $H\in\{1,\ldots,N\}$ \\
+
+% $w_i^{(k)}$
+% & Weight of historical chemical $i$ at step $k$
+% & $w_i^{(k)}\in[0,1]$,$\sum_{i=1}^{N}w_i^{(k)}=1$ \\
+
+% $\rho$
+% &
+% Analogue transfer strength parameter
+% & $\rho \in \mathbb{R}$ \\
+
+% \hline
+% \end{tabular}
+% \caption{Notation specific to the Read-Across model.}
+% \label{tab:notation_read_across}
+% \end{table}
+
+\subsection{Chemically informed prior}
+\label{sec:Chemical_Prior_methods}
+
+In~\cref{eqn:initial_case_weights}, the initial information state $s_0$ contained no
+candidate-specific information with which to distinguish between historical
+chemicals, resulting in a uniform analogue prior. In practice, however, chemical
+descriptors may be available before any NAM is performed. We therefore augment
+the initial information state to include this chemical information.
+
+Let
+\begin{equation}
+    \mathbf{b}^{\ast},\,\mathbf{b}_i
+    \in \mathcal{B} \subseteq \mathbb{R}^{d_b},
+\end{equation}
+where \(\mathbf{b}^{\ast}\) denotes the descriptor vector of the candidate chemical
+and \(\mathbf{b}_i\) denotes that of historical chemical \(i\). The initial
+information state is then
+\begin{equation}
+    s_0
+    =
+    \left(
+        \mathcal{D}_0,
+        \mathbf{b}^{\ast},
+        \{\mathbf{b}_i\}_{i=1}^{N}
+    \right).
+\end{equation}
+
+
+The prior weights are updated according to
+\begin{align}
+    w_i^{(0)}
+    &= \mathbb{P}(H=i\mid s_0) \notag,\\
+    &= \mathbb{P}\left(
+        H=i
+        \mid
+        \mathbf{b}^{\ast},
+        \{\mathbf{b}_j\}_{j=1}^{N}
+    \right) \notag,\\
+    &=
+    \frac{
+        \mathbb{P}(\mathbf{b}^{\ast}\mid H=i)
+        \mathbb{P}(H=i)
+    }{
+        \sum_{j=1}^{N}
+        \mathbb{P}(\mathbf{b}^{\ast}\mid H=j)
+        \mathbb{P}(H=j)
+    }.
+    \label{eqn:weight_0}
+\end{align}
+Since the historical descriptor vectors are fixed and known,
+conditioning on \(H=i\) uniquely identifies the corresponding
+descriptor vector \(\mathbf b_i\). Hence,
+\begin{equation}
+    \mathbb{P}(\mathbf{b}^{\ast} \mid H = i) = \mathbb{P}(\mathbf{b}^{\ast} \mid H = i, \{\mathbf{b}_j\}_{j=1}^N).
+\end{equation}
+
+To translate the available chemical information into analogue plausibility, we
+introduce a non-negative chemical compatibility kernel
+\begin{equation}
+    \mathcal{K}_{\mathrm{chem}}
+    :
+    \mathcal{B}\times\mathcal{B}
+    \rightarrow
+    \mathbb{R}_{\geq 0},
+\end{equation}
+where larger values indicate greater compatibility between the candidate chemical
+and a historical analogue. We model
+\begin{equation}
+\label{eqn:K_chem_method}
+    \mathbb{P}(\mathbf{b}^{\ast} \mid H = i)
+    \propto
+    \mathcal{K}_{\mathrm{chem}}(\mathbf{b}^{\ast},\mathbf{b}_i).
+\end{equation}
+The form of \(\mathcal{K}_{\mathrm{chem}}\) depends on the chemical information
+available and is therefore left general here. Specific constructions are introduced
+in~\cref{sec:chemical_prior_formulation}.
+
+Substituting the uniform analogue prior
+\(\mathbb{P}(H=i)=1/N\) into~\cref{eqn:weight_0}, the constant factor cancels,
+giving the chemically informed prior
+\begin{equation}
+\label{eqn:general_chem_prior_weights}
+    w_i^{(0)}
+    =
+    \frac{
+        \mathcal{K}_{\mathrm{chem}}(\mathbf{b}^{\ast},\mathbf{b}_i)
+    }{
+        \sum_{j=1}^{N}
+        \mathcal{K}_{\mathrm{chem}}(\mathbf{b}^{\ast},\mathbf{b}_j)
+    }.
+\end{equation}
+
+\subsection{Local chemical context for NAM transfer}
+\label{sec:rho_formulation}
+
+In the preceding read-across belief model, the analogue weight
+$w_i^{(k)}$ is the primary quantity describing how useful historical chemical
+$i$ is as a proxy for the candidate. These weights are updated as NAM outcomes
+are observed using the likelihood introduced
+in~\cref{eqn:likelihood_per_analogue}. The transfer parameter $\rho$ controls
+how strongly the NAM response of an analogue is expected to transfer to the
+candidate. Under a global~$\rho$, however, this transfer strength is the same
+for every analogue, leaving~$w_i^{(k)}$ as the only quantity that distinguishes
+between historical chemicals.
+
+In this section, we introduce local chemical context into the read-across belief model by allowing NAM transferability $\rho$ to vary across individual analogues according to their local chemical neighbourhood. Historical analogues are therefore characterised by two distinct quantities, their plausibility as analogues of the candidate, represented by~\(w_i^{(k)}\), and the reliability with which their response on NAM~\(t\) is expected to transfer, represented by~\(\rho_{i,t}^{(k)}\).
+
+To quantify this local context, we construct a neighbourhood around each historical
+analogue~\(i\). The neighbourhood weights~\(\boldsymbol{\kappa}_{i}^{(k)}\) measure the relevance of other historical chemicals to analogue~\(i\), using chemical similarity and the NAM outcomes observed for the candidate. For each unobserved NAM~\(t\), local
+concordance~\(a_{i,t}^{(k)}\) measures how consistently this neighbourhood
+reproduces~\(y_{i,t}\), and is mapped to the transfer strength~\(\rho_{i,t}^{(k)}\). 
+
+As new NAM outcomes are observed, the neighbourhood and transfer strengths are
+updated, so both analogue plausibility \(w_i^{(k)}\) and NAM transferability
+\(\rho_{i,t}^{(k)}\) evolve with the available evidence. The construction is summarised schematically by
+\begin{equation}
+\label{eqn:local_transfer_roadmap}
+\underbrace{\mathbf{w}^{(k)}}_{\substack{\text{candidate--analogue}\\\text{plausibility}}}
+\overset{\text{\scriptsize focus on analogue }i}{\Longrightarrow}
+\underbrace{\boldsymbol{\kappa}_{i}^{(k)}}_{\substack{\text{local neighbourhood}\\\text{of analogue }i}}
+\longrightarrow
+\underbrace{a_{i,t}^{(k)}}_{\text{local concordance}}
+\longrightarrow
+\underbrace{\rho_{i,t}^{(k)}}_{\text{NAM transferability}}.
+\end{equation}
+
+\subsubsection{Local analogue neighbourhood}
+
+The local analogue neighbourhood provides the chemical context used to assess
+transferability for analogue \(i\). The weights \(w_i^{(k)}\) and
+\(\kappa_{i,j}^{(k)}\) serve different roles but encode the same underlying notion
+of chemical similarity. While \(w_i^{(k)}\) compares historical chemical \(i\) with
+the candidate, \(\kappa_{i,j}^{(k)}\) compares analogue \(i\) with the remaining
+historical chemicals \(j\neq i\).
+
+For each historical analogue $i$, we therefore define
+\begin{equation}
+    \mathcal{K}_{\mathrm{nb}}(\mathbf{b}_i,\mathbf{b}_j)
+    =
+    \begin{cases}
+        1,
+        & \text{uniform neighbourhood},\\
+        \mathcal{K}_{\mathrm{chem}}(\mathbf{b}_i,\mathbf{b}_j), 
+        & \text{chemically informed neighbourhood}.
+    \end{cases}
+\end{equation}
+Here $\mathcal{K}_{\text{chem}}$ is the same chemical kernel introduced in~\cref{sec:Chemical_Prior_methods}. We normalise the kernel output across the remaining historical chemicals,
+\begin{equation}
+\label{eqn:initial_analogue_to_analogue_similarity}
+    \kappa_{i,j}^{(0)}
+    =
+    \frac{
+        \mathcal{K}_{\mathrm{nb}}(\mathbf{b}_i,\mathbf{b}_j)
+    }{
+        \sum_{r\neq i}
+        \mathcal{K}_{\mathrm{nb}}(\mathbf{b}_i,\mathbf{b}_r)
+    },
+    \qquad j\neq i.
+\end{equation}
+Thus, $\boldsymbol{\kappa}_{i}^{(0)}$ is a probability distribution over the
+historical chemicals surrounding analogue $i$.
+
+As NAMs are selected, this neighbourhood is sharpened according to agreement
+between historical chemicals on the selected NAMs. If \(t\in\mathcal U_k\) is
+selected at decision step \(k\), then
+\begin{equation}
+\label{eqn:kappa_weight_update}
+    \kappa_{i,j}^{(k+1)}
+    =
+    \frac{
+        \kappa_{i,j}^{(k)}
+        \exp\!\left(
+            -\lambda_P
+            \left(y_{i,t}-y_{j,t}\right)^2
+        \right)
+    }{
+        \sum_{r\neq i}
+        \kappa_{i,r}^{(k)}
+        \exp\!\left(
+            -\lambda_P
+            \left(y_{i,t}-y_{r,t}\right)^2
+        \right)
+    },
+    \qquad j\neq i,
+\end{equation}
+where \(\lambda_P\geq0\) controls the strength of this sharpening.
+
+Importantly, unlike the update of $w_i^{(k)}$, this update does not depend on
+the observed candidate outcome $y_{t}^{\ast}$. The role of
+$\boldsymbol{\kappa}_{i}^{(k)}$ is not to determine whether analogue $i$
+remains plausible for the candidate, but to characterise the local region
+around $i$. Consequently, it depends on which NAMs have been selected and on
+the corresponding historical NAM responses, but not on the candidate's realised
+responses.
+
+\subsubsection{Local concordance and transfer strength}
+
+Having defined the local analogue neighbourhood of analogue \(i\), we next assess
+how reliably its response on an unobserved NAM \(t\) is reproduced within that
+neighbourhood. We quantify this using the weighted local concordance
+\begin{align}
+\label{eqn:concordant_scores}
+    a_{i,t}^{(k)}
+    &=
+    \sum_{j\neq i}
+    \kappa_{i,j}^{(k)}
+    \mathbf{1}\{y_{j,t}=y_{i,t}\},\\
+    \bar{a}_{i,t}^{(k)}
+    &=
+    2a_{i,t}^{(k)}-1
+    \in[-1,1].
+\end{align}
+Since the neighbourhood weights are normalised,
+\(a_{i,t}^{(k)}\) is the weighted proportion of neighbouring chemicals that
+share analogue \(i\)'s response on NAM \(t\). We centre this quantity so that
+\(\bar a_{i,t}^{(k)}>0\) indicates local agreement with the analogue response,
+\(\bar a_{i,t}^{(k)}=0\) indicates no local preference, and
+\(\bar a_{i,t}^{(k)}<0\) indicates that the response is locally atypical.
+The magnitude \(|\bar a_{i,t}^{(k)}|\) measures the strength of this local
+agreement or disagreement. 
+
+In some settings this concordance may be dominated by only a very small number
+of neighbours, for example when a single \(\kappa_{i,j}^{(k)}\) is close to one.
+We therefore introduce a support factor based on the effective neighbourhood size,
+\begin{equation}
+\label{eqn:neighbourhood_support}
+    \nu_i^{(k)}
+    =
+    \frac{
+        n_{\mathrm{eff},i}^{(k)}-1
+    }{
+        n_{\mathrm{eff},i}^{(k)}-1+\tau
+    },
+    \qquad
+    n_{\mathrm{eff},i}^{(k)}
+    =
+    \frac{1}{
+        \sum_{j\neq i}
+        \left(\kappa_{i,j}^{(k)}\right)^2
+    },
+\end{equation}
+where \(\tau>0\) controls how quickly the support factor approaches one as the
+effective neighbourhood grows. In particular,
+\(\nu_i^{(k)}=1/2\) when \(n_{\mathrm{eff},i}^{(k)}=1+\tau\).
+
+An important remaining question is how to interpret negative concordance,
+\(\bar a_{i,t}^{(k)}<0\). In this case, analogue \(i\)'s NAM response disagrees
+with the majority of its highly weighted local neighbours. As discussed
+in~\cref{sec:in_silico}, structurally similar chemicals can exhibit sharply
+different biological or toxicological responses, giving rise to activity-cliff like
+behaviour that can undermine conventional read-across approaches. The local chemical context
+introduced here provides a mechanism for identifying such discordant responses.
+
+There are two natural modelling interpretations of these regions. One is that the
+analogue response is locally unreliable and should therefore provide no information
+for predicting the candidate, corresponding to
+\(\rho_{i,t}^{(k)}=0\) and hence a uniform NAM likelihood in
+\cref{eqn:likelihood_per_analogue}. Alternatively, local discordance may itself
+be informative. If analogue \(i\)'s response is systematically opposite to those
+of nearby chemicals, it may provide evidence in favour of the opposite candidate
+response.
+
+To interpolate between these interpretations, we introduce the activity-cliff tolerance function
+\begin{equation}
+\label{eqn:cliff_tolerance}
+g_\eta(x)
+=
+\begin{cases}
+x, & x\geq 0,\\
+\eta x, & x<0,
+\end{cases}
+\qquad
+0\leq\eta\leq1.
+\end{equation}
+The parameter \(\eta\) controls how strongly negative concordance is retained as
+evidence for inverse transfer. When \(\eta=0\), a locally discordant response is
+treated as uninformative. When \(\eta=1\), positive and negative concordance are
+treated symmetrically, so discordant responses are retained fully as evidence for
+inverse transfer. Intermediate values provide a more cautious interpretation of
+activity-cliff-like behaviour.
+
+Combining local concordance with neighbourhood support and activity-cliff tolerance gives the transfer strength
+\begin{equation}
+\label{eqn:local_transfer_strength}
+    \rho_{i,t}^{(k)}
+    =
+    \rho_0\,
+    \nu_i^{(k)}
+    g_\eta\!\left(
+        \bar a_{i,t}^{(k)}
+    \right),
+\end{equation}
+where \(\rho_0>0\) sets the overall transfer scale. Here,
+\(\bar a_{i,t}^{(k)}\) determines the direction of local agreement,
+\(\nu_i^{(k)}\) controls how strongly that assessment is trusted, and
+\(\eta\) controls the treatment of local discordance. Substituting \(\rho_{i,t}^{(k)}\) into
+\cref{eqn:likelihood_per_analogue} gives
+\begin{equation}
+\label{eqn:sequential_transfer_likelihood}
+\mathbb{P}
+\left(
+Y_t^\ast=y
+\mid H=i,t,s_k
+\right)
+=
+\frac{
+\exp\!\left(
+-\frac{\rho_{i,t}^{(k)}}{2}
+\left(y-y_{i,t}\right)^2
+\right)
+}{
+\sum_{\bar y\in\{0,1\}}
+\exp\!\left(
+-\frac{\rho_{i,t}^{(k)}}{2}
+\left(\bar y-y_{i,t}\right)^2
+\right)
+}.
+\end{equation}
+As the local neighbourhoods are updated with each acquired NAM,
+\(\rho_{i,t}^{(k)}\) depends on the preceding acquisition history. Consequently,
+unlike the global-transfer formulation, the resulting belief may depend on the
+order in which NAMs are observed. We therefore retain the ordered acquisition
+history in \(\mathcal{O}_k\).
+
+\section{Policies}
+\label{sec:policy_methods}
+
+We have now formulated the read-across belief model. The next question is which $t \in \mathcal{U}_k$ the model chooses to observe at decision step $k$, or whether it chooses to stop and make a prediction. 
+There are two approaches we take to this problem both introduced in~\cref{sec:Sequential_information_acquisition}: a myopic policy, where we choose the NAM which minimises our immediate uncertainty and a non-myopic policy, where we solve the Bellman equation over the full set of future decision possibilities. 
+
+\subsection{Myopic information-theoretic policy}
+\label{sec:myopic_methods}
+
+Under the myopic policy, each remaining NAM is evaluated according to the immediate expected reduction in uncertainty about the candidate toxicity $Z^\ast$. At decision state $s_k$, the current uncertainty is measured by the entropy
+\begin{equation}
+\label{eqn:belief_model_toxicity_uncertainty}
+H(Z^\ast\mid s_k)
+=
+-\sum_{z\in\{0,1\}}
+\mathbb{P}(Z^\ast=z\mid s_k)
+\log \mathbb{P}(Z^\ast=z\mid s_k).
+\end{equation}
+
+For each remaining \(t\in\mathcal{U}_k\), the model evaluates the prospective
+toxicity beliefs associated with each possible NAM outcome. The expected
+information gain from acquiring \(t\) is therefore
+\begin{equation}
+\label{eqn:myopic_eig}
+\operatorname{EIG}(t\mid s_k)
+=
+H(Z^\ast\mid s_k)
+-
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+H(Z^\ast\mid Y_t^\ast=y,t,s_k).
+\end{equation}
+The myopic acquisition rule selects
+\begin{equation}
+\label{eqn:myopic_policy}
+t(s_k)
+=
+\arg\max_{t\in\mathcal{U}_k}
+\operatorname{EIG}(t\mid s_k).
+\end{equation}
+After the selected NAM is acquired and its outcome observed, the analogue weights and toxicity belief are updated and the acquisition rule is re-evaluated at \(s_{k+1}\). Since expected information gain is non-negative and~\cref{eqn:myopic_policy} optimises only over the remaining NAMs, a separate stopping rule is required to determine when further acquisition is no longer justified and a classification decision should be made.
+
+
+
+\subsubsection{Stopping rule}
+
+Following~\cite{ACTMED}, we use a KL-based stopping criterion so that an
+additional NAM is acquired only when it is expected to meaningfully shift the
+current toxicity belief. Let \(\theta=0.5\) denote the classification threshold.
+We define a target toxicity belief between the classification threshold and the
+current belief by
+\begin{equation}
+\label{eqn:target_stopping_belief}
+\mathbb{P}_{\gamma}(Z^\ast=1\mid s_k)
+=
+\theta
++
+\gamma
+\left(
+\mathbb{P}(Z^\ast=1\mid s_k)-\theta
+\right),
+\qquad
+\gamma\in[0,1],
+\end{equation}
+with
+\(\mathbb{P}_{\gamma}(Z^\ast=0\mid s_k)
+=1-\mathbb{P}_{\gamma}(Z^\ast=1\mid s_k)\).
+
+Testing continues when
+\begin{equation}
+\label{eqn:KL_criteria}
+\max_{t\in\mathcal{U}_k}
+\operatorname{EIG}(t\mid s_k)
+\geq
+D_{\mathrm{KL}}
+\left(
+\mathbb{P}_{\gamma}(Z^\ast\mid s_k)
+\,\middle\|\,
+\mathbb{P}(Z^\ast\mid s_k)
+\right).
+\end{equation}
+Otherwise, acquisition stops and the current toxicity belief is used to make the
+classification decision. The parameter \(\gamma\) controls the strictness of the
+stopping rule. Larger values move the target belief closer to the current belief,
+reducing the KL threshold for continued testing and therefore encouraging further
+NAM acquisition.
+
+\subsection{Non-myopic policy}
+\label{sec:nonmyopic_methods}
+
+We formulate sequential NAM acquisition as a finite-horizon dynamic programming
+problem using the information state $s_k$ defined in~\cref{eqn:s_k_state}. At
+state $s_k$, the available actions are
+\begin{equation}
+    \mathcal{A}(s_k)
+    =
+    \mathcal{U}_k\cup\{\mathrm{Stop}\},
+\end{equation}
+where stopping is explicitly included as an action rather than being imposed externally, as in the myopic information gain policy. 
+
+For a remaining $t\in\mathcal{U}_k$, observing outcome $Y_t^\ast=y$ produces the state
+\begin{equation}
+    s_{k+1}^{(t,y)}
+    =
+    \left(
+        \mathcal{O}_k\cup\{t\},
+        \{y_j^\ast\}_{j\in\mathcal{O}_k}\cup\{y\}
+    \right).
+\end{equation}
+The state-transition probabilities associated with acquiring NAM \(t\) are given
+by the predictive distribution \(\mathbb{P}(Y_t^\ast=y\mid s_k,t)\) from the read-across belief model in~\cref{eqn:marginalised_likelihood}. Let $R(s_k,a)$ denote the immediate reward associated with action
+$a\in\mathcal{A}(s_k)$. The Bellman recursion is
+\begin{equation}
+\label{eqn:bellman_general}
+V(s_k)
+=
+\max
+\begin{cases}
+R(s_k,\mathrm{Stop}),
+\\[6pt]
+\displaystyle
+\max_{t\in\mathcal{U}_k}
+\left[
+R(s_k,t)
++
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k)
+V\!\left(s_{k+1}^{(t,y)}\right)
+\right].
+\end{cases}
+\end{equation}
+The corresponding optimal policy, denoted $\pi^\ast(s_k)$, is the action
+attaining this maximum. We discuss how to solve this in~\cref{sec:bellman_implementation}.
+
+\subsubsection{Reward function structure}
+
+For the non-myopic policy, we use an information-theoretic reward so that the
+value of stopping is determined by the remaining uncertainty in the toxicity
+belief,
+\begin{equation}
+    R(s_k,\mathrm{Stop})
+    =
+    -H(Z^\ast\mid s_k),
+\end{equation}
+where the entropy is defined in~\cref{eqn:belief_model_toxicity_uncertainty}.
+For an acquisition action \(t\in\mathcal{U}_k\), the immediate reward is the
+negative acquisition cost,
+\begin{equation}
+\label{eqn:nonmyopic_acquisition_cost}
+    R(s_k,t)
+    =
+    -c(s_k)
+    =
+    -D_{\mathrm{KL}}
+    \left(
+        \mathbb{P}_{\gamma}(Z^\ast\mid s_k)
+        \,\middle\|\,
+        \mathbb{P}(Z^\ast\mid s_k)
+    \right).
+\end{equation}
+This uses the same state-dependent KL threshold as the myopic stopping rule in
+\cref{eqn:KL_criteria}. As shown in Appendix~\ref{sec:one_step_equivalence}, this choice of acquisition cost makes the non-myopic policy equivalent to the myopic information-gain policy when only one future acquisition step is considered. When more than one future acquisition is considered, the non-myopic policy retains this information-theoretic trade-off, but can justify acquiring a NAM through both its immediate information value and the value of subsequent acquisitions that its outcome enables.
+
+Alternative terminal rewards can also be used. For example, a decision-theoretic formulation based on negative expected Brier loss is
+\begin{equation}
+    R(s_k,\mathrm{Stop})
+    =
+    -p_k(1-p_k),
+    \qquad
+    p_k=\mathbb{P}(Z^\ast=1\mid s_k).
+\end{equation}
+
+\section{Synthetic illustration of local chemical context}
+\label{sec:Toy_example}
+Having defined the global and local read-across belief models and the NAM acquisition policies, we consider a synthetic example to illustrate how local NAM transfer can alter acquisition decisions. We focus on the myopic information-gain policy in~\cref{sec:myopic_methods} without a stopping rule, isolating the effect of the transfer model on which NAM is selected next.
+More complete calculations are provided in Appendix~\ref{app:synthetic_example_details}.
+
+We consider a candidate chemical with descriptor vector
+\(\mathbf{b}^{\ast}=(1,1,0,0,1,1)\) and the four historical chemicals
+shown in~\cref{tab:synthetic_analogues}.
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{c c c c c}
+        \toprule
+        Chemical & Descriptor vector & $z_i$ & NAM A & NAM B \\
+        \midrule
+        1      & $(1,1,0,0,0,0)$ & 1 & 1 & 1 \\
+        2      & $(0,0,0,0,1,1)$ & 0 & 0 & 0 \\
+        3      & $(1,1,1,0,0,0)$ & 0 & 0 & 1 \\
+        4      & $(0,0,0,1,1,1)$ & 1 & 1 & 0 \\
+        $\ast$ & $(1,1,0,0,1,1)$ & ? & ? & ? \\
+        \bottomrule
+    \end{tabular}
+    \caption[Synthetic chemical set]{Synthetic chemical set used to illustrate how local NAM transferability can alter sequential NAM selection. The candidate
+    chemical is denoted by $\ast$ and its toxicity outcome and NAM
+    responses are initially unobserved.}
+    \label{tab:synthetic_analogues}
+\end{table}
+We first calculate the similarity weights for each analogue chemical using~\cref{eqn:general_chem_prior_weights}, with the specific formulation of~$\mathcal{K}_{\text{chem}}(\ast, i)$ discussed in~\cref{sec:chemical_prior_formulation}. The resulting analogue weights are
+\begin{equation}
+\label{eqn:synthetic_example_initial_weights}
+    \mathbf{w}^{(0)}= (0.375,\;0.375,\;0.125,\;0.125),
+\end{equation}
+where $w_i^{(0)}$ is the $i^{\text{th}}$ entry. Thus, in chemical space, analogues 1 and 2 are initially considered three times more plausible than analogues 3 and 4. The initial read-across toxicity belief is
+\begin{equation}
+    p_0 =\mathbb{P}(Z^{\ast}=1\mid s_0)=\sum_{i=1}^{N} w_i^{(0)} z_i=0.5.
+\end{equation}
+
+\subsection{Global transfer model}
+Under the global transfer model, the same transfer strength $\rho = 4$ is used for every analogue-NAM pair. Applying the global transfer likelihood from~\cref{eqn:likelihood_per_analogue} and marginalising over the initial analogue weights as in~\cref{eqn:marginalised_likelihood} we obtain
+\begin{equation}
+    \mathbb{P}(Y^{\ast}_A = 1 \mid s_0) =
+    \mathbb{P}(Y^{\ast}_B = 1 \mid s_0) =  0.5.
+\end{equation}
+For each possible observation we calculate the posterior belief
+\begin{align}
+    \mathbb{P}(Z^{\ast}=1 \mid Y_A^{\ast}=1, s_0)
+    &=
+    \sum_{i=1}^{N} w_i^{(1),A,1} z_i
+    = 0.88,
+    \qquad
+    \mathbb{P}(Z^{\ast}=1 \mid Y_A^{\ast}=0, s_0)
+    = 0.12,
+    \\
+    \mathbb{P}(Z^{\ast}=1 \mid Y_B^{\ast}=1, s_0)
+    &=
+    \sum_{i=1}^{N} w_i^{(1),B,1} z_i
+    = 0.69,
+    \qquad
+    \mathbb{P}(Z^{\ast}=1 \mid Y_B^{\ast}=0, s_0)
+    = 0.31.
+\end{align}
+
+Under the global model, either outcome of NAM A moves the toxicity belief substantially away from the maximally uncertain prior value to either \(0.88\) or \(0.12\). The corresponding changes for NAM B, to \(0.69\) or \(0.31\), are smaller. Using the expected information gain defined in~\cref{eqn:myopic_eig}, and noting that the two possible outcomes of each NAM have equal predictive probability, gives
+\begin{equation}
+    \operatorname{EIG}_{\mathrm{global}}(A)=0.32,
+    \qquad
+    \operatorname{EIG}_{\mathrm{global}}(B)=0.07.
+\end{equation}
+Therefore, according to the myopic acquisition policy
+in~\cref{eqn:myopic_policy}, NAM A is selected as the next NAM to acquire.
+
+\subsection{Local transfer model}
+
+We now examine the behaviour of the local NAM transfer model. The initial analogue
+plausibilities \(\mathbf{w}^{(0)}\) remain unchanged from
+\cref{eqn:synthetic_example_initial_weights}. In addition, for each analogue \(i\),
+the model constructs a local neighbourhood
+\(\boldsymbol{\kappa}_i^{(0)}\). Using the same chemical-similarity kernel
+\(\mathcal{K}_{\mathrm{chem}}\) used to construct the candidate weights and
+applying~\cref{eqn:initial_analogue_to_analogue_similarity} gives
+\begin{equation}
+    \boldsymbol{\kappa}^{(0)}
+    =
+    \begin{pmatrix}
+        0      & 0.0007 & 0.9987 & 0.0007 \\
+        0.0007 & 0      & 0.0007 & 0.9987 \\
+        0.9987 & 0.0007 & 0      & 0.0007 \\
+        0.0007 & 0.9987 & 0.0007 & 0
+    \end{pmatrix}.
+\end{equation}
+Here, \(\kappa_{i,j}^{(0)}\) measures the relevance of historical chemical
+\(j\) to analogue \(i\). Chemicals 1 and 3 therefore form a strongly weighted
+local pair, as do chemicals 2 and 4.
+
+For each analogue and NAM, the model then calculates the weighted local concordance
+defined in~\cref{eqn:concordant_scores},
+\begin{equation}
+\begin{gathered}
+    a_{i,t}^{(0)}
+    =
+    \sum_{j\neq i}
+    \kappa_{i,j}^{(0)}
+    \mathbf{1}\{y_{j,t}=y_{i,t}\},
+    \\[4pt]
+    \mathbf{a}_A
+    \approx
+    (0.0007,\;0.0007,\;0.0007,\;0.0007)
+    \qquad\qquad
+    \mathbf{a}_B
+    \approx
+    (0.9987,\;0.9987,\;0.9987,\;0.9987).
+\end{gathered}
+\end{equation}
+Panel B of~\cref{fig:toy_local_transfer} visualises this local NAM concordance.
+For NAM A, the most similar historical chemicals disagree in their NAM outcomes,
+giving \(a_{i,A}^{(0)}\approx 0\), whereas for NAM B they agree, giving
+\(a_{i,B}^{(0)}\approx 1\).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{toy_local_transfer_mds.pdf}
+    \caption[Illustrative example of analogue-specific NAM transfer]
+    {A. Analogue plausibility. Chemical similarity between the candidate ${}^{\ast}$ and each historical chemical $i$. More similar historical chemicals are indicated by analogue scatter-point size. B. Local NAM Concordance. For each historical analogue $i$, we plot its local neighbourhood and again the scatter-point size indicates similarity. Green and orange indicate agreement and disagreement, respectively, between the analogue and its neighbours.}
+    \label{fig:toy_local_transfer}
+\end{figure}
+
+From the weighted local concordance, we then calculate the local NAM transfer
+strengths. For this illustrative example, we take \(\eta=0\) in
+\cref{eqn:cliff_tolerance} and set the neighbourhood support factor
+\(\nu_i^{(0)}=1\). This corresponds to the conservative interpretation that local
+discordance should weaken, rather than reverse, transfer. A locally concordant
+response can therefore provide positive transfer, whereas a locally discordant
+response is treated as uninformative.  With \(\rho_0=4\),
+\cref{eqn:local_transfer_strength} gives
+\begin{equation}
+    \boldsymbol{\rho}_A
+    =
+    (0,\;0,\;0,\;0),
+    \qquad
+    \boldsymbol{\rho}_B
+    \approx
+    (4,\;4,\;4,\;4).
+\end{equation}
+Thus, the local model effectively removes transfer through NAM A while retaining
+strong transfer through NAM B.
+
+Marginalising over the initial analogue weights still gives identical predictive
+NAM probabilities,
+\begin{equation}
+    \mathbb{P}(Y_A^{\ast}=1\mid s_0)
+    =
+    \mathbb{P}(Y_B^{\ast}=1\mid s_0)
+    =
+    0.5.
+\end{equation}
+In the local transfer model, however, the two NAMs differ in how strongly their
+outcomes can reweight the analogue distribution. For NAM A,
+\(\rho_{i,A}=0\), so \cref{eqn:likelihood_per_analogue} assigns equal probability
+to either outcome regardless of \(y_{i,A}\), leaving the analogue weights unchanged.
+In contrast, \(\rho_{i,B}\approx4\), so NAM B retains strong transfer.
+
+The resulting prospective toxicity beliefs are
+\begin{align}
+    \mathbb{P}(Z^{\ast}=1 \mid Y_A^{\ast}=1, s_0)
+    &=
+    \sum_{i=1}^{N} w_i^{(1),A,1} z_i
+    = 0.5,
+    \qquad
+    \mathbb{P}(Z^{\ast}=1 \mid Y_A^{\ast}=0, s_0)
+    = 0.5,
+    \\
+    \mathbb{P}(Z^{\ast}=1 \mid Y_B^{\ast}=1, s_0)
+    &=
+    \sum_{i=1}^{N} w_i^{(1),B,1} z_i
+    = 0.69,
+    \qquad
+    \mathbb{P}(Z^{\ast}=1 \mid Y_B^{\ast}=0, s_0)
+    = 0.31.
+\end{align}
+
+NAM A therefore provides no expected reduction in toxicity uncertainty, whereas
+NAM B remains informative. The resulting expected information gains are
+\begin{equation}
+    \operatorname{EIG}_{\mathrm{local}}(A)=0,
+    \qquad
+    \operatorname{EIG}_{\mathrm{local}}(B)=0.07.
+\end{equation}
+Under the myopic acquisition rule in~\cref{eqn:myopic_policy}, NAM B is therefore
+selected next.
+
+\subsection{Interpretation}
+
+The synthetic example illustrates the distinction between analogue plausibility and
+local NAM transferability. Under the global transfer model, shown conceptually by
+Panel A of~\cref{fig:toy_local_transfer}, the analogue weights determine which
+historical chemicals most strongly influence the candidate belief, while the same
+transfer strength is applied to every analogue. The local transfer model adds the
+chemical neighbourhood information illustrated in Panel B, allowing the reliability
+of each analogue's individual NAM response to depend on its local concordance.
+Consequently, a plausible analogue can still contribute little through a NAM whose
+response is atypical among nearby chemicals. This allows the model to identify and
+down-weight activity-cliff-like behaviour rather than treating chemical similarity
+alone as sufficient evidence for transfer.
+
+The example deliberately considers an extreme case in which NAM transferability is
+uniformly high or low across the analogue set. More generally,
+\(\rho_{i,t}^{(k)}\) may vary between analogues, so a NAM can transfer reliably
+from some plausible analogues but poorly from others. Its acquisition value therefore
+depends on how the possible outcome reweights the full analogue distribution, rather
+than on transferability alone.

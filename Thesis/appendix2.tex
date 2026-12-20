@@ -1,0 +1,166 @@
+\chapter{Supplement to Results}
+\label{app:supp_results}
+
+\section{Hyperparameters}
+\label{sec:hyperparams_app}
+The hyperparameters entering the chemical prior and NAM-transfer models are
+summarised in~\cref{tab:hyperparameter_grid}. The chemical-prior parameters
+\(\lambda_F\), \(\lambda_C\), and \(\alpha\) are tuned for all three model
+families. The global-transfer model additionally tunes a single transfer strength
+\(\rho\), while the NAM-specific model allows separate strengths
+\(\rho_1,\rho_2,\rho_3\). The analogue-specific model instead tunes the local
+neighbourhood parameter \(\lambda_P\), overall transfer scale \(\rho_0\), and
+activity-cliff tolerance \(\eta\).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{p{0.12\textwidth} p{0.43\textwidth} p{0.27\textwidth}}
+\hline
+\textbf{Parameter} & \textbf{Role} & \textbf{Grid} \\
+\hline
+
+\(\lambda_F\)
+&
+Controls the influence of fingerprint distance in
+\(\mathcal{K}_{\mathrm{chem}}\)
+&
+\(\{2,5,10,20\}\)
+\\
+
+\(\lambda_C\)
+&
+Controls the contribution of structural-alert and mechanistic similarity
+&
+\(\{1,4,8\}\)
+\\
+
+\(\alpha\)
+&
+Relative contribution assigned to the weaker mechanistic match
+&
+\(\{0.1,0.5\}\)
+\\
+
+\(n\)
+&
+Minimum support required for a structural alert
+&
+Fixed at \(6\) (not tuned)
+\\
+
+\(\rho\)
+&
+Global NAM transfer strength
+&
+\(\{0.5,1,2,4,6,8,12\}\)
+\\
+
+\(\rho_1,\rho_2,\rho_3\)
+&
+NAM-specific transfer strengths
+&
+\(\{0.5,1,2,4,6,8,12\}\) each
+\\
+
+\(\lambda_P\)
+&
+Controls the concentration of the local analogue neighbourhood
+&
+\(\{0,0.5,2\}\)
+\\
+
+\(\rho_0\)
+&
+Overall scale of analogue-specific NAM transfer
+&
+\(\{4,8,12,24\}\)
+\\
+
+\(\eta\)
+&
+Controls the transfer strength assigned to locally discordant NAM responses
+&
+\(\{0,0.25,0.5,0.75,0.9\}\)
+\\
+
+\(\tau\)
+&
+Scaling parameter for the local-transfer adjustment
+&
+Fixed at \(5\) (not tuned)
+\\
+
+\hline
+\end{tabular}
+\caption[Hyperparameter grids used for model selection]{Hyperparameter grids used for model selection. The parameters
+\(\lambda_F\), \(\lambda_C\), and \(\alpha\) are common to all three model
+families; the remaining parameters depend on the NAM-transfer formulation.}
+\label{tab:hyperparameter_grid}
+\end{table}
+
+
+\section{NAM choices}
+\label{sec:assay_choice}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Read_Across_Results_rho_it/readacross_testing_distribution_by_model.pdf}
+    \caption[Distribution of testing burden across models]
+    {Distribution of testing burden across the five strategies. Bars show the proportion of chemicals classified after one, two, or three NAMs. The purple and grey brackets group the read-across models and defined approaches, respectively. The read-across models may stop adaptively after each acquired NAM, whereas the 2-of-3 and KE3/1 approaches follow fixed sequential testing rules. The 2-of-3 test count is an expectation over the randomly drawn initial pair. All other counts are exact.}
+    \label{fig:prop_test_ran}
+\end{figure}
+
+
+
+\section{Varying levels of chemical information}
+\label{sec:chemical_information_review_app}
+
+As a supplementary analysis, we also compare uncertainty-based review under the
+NAM-only Global model and the Endpoint local model. The Endpoint local model
+produces a finer uncertainty ranking and leaves fewer errors outside the review set
+across most review budgets, indicating that the benefit of richer chemical context
+also extends to the usefulness of the final uncertainty ranking.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/chemical_info_comparison_review_budget.pdf}
+    \caption[Effect of chemical information on uncertainty-based review]{
+        Uncertainty-based review under the NAM-only Global model and Endpoint local
+        model. Chemicals are ranked by stopping uncertainty, and the curves show the
+        number of incorrect predictions remaining outside the review set as the review
+        budget increases.}
+    \label{fig:chemical_information_review}
+\end{figure}
+
+
+\section{Belief paths}
+
+\subsection{Different read-across belief models}
+\label{sec:belief_paths_app}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Read_Across_Results_rho_it/readacross_belief_paths_appendix_chemicals.pdf}
+    \caption[Sequential toxicity-belief trajectories for different transfer models]{The shaded region in each panel denotes the classification region
+    corresponding to the observed toxicity label $z^*$. Marker shape indicates
+    the NAM acquired, while open and filled markers denote observed NAM outcomes
+    of $0$ and $1$, respectively. Connecting lines are included only to guide the
+    eye between the discrete decision states $s_k$.}
+    \label{fig:belief_path_appendix}
+\end{figure}
+
+\subsection{Different acquisition policies}
+\label{sec:belief_paths_app_myopic_vs_nonmyopic}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Read_Across_Results_rho_it/myopic_vs_nonmyopic_belief_paths_other_differences.pdf}
+    \caption[Sequential toxicity-belief trajectories: myopic vs non-myopic]{The shaded region in each panel denotes the classification region
+    corresponding to the observed toxicity label $z^*$. Marker shape indicates
+    the NAM acquired, while open and filled markers denote observed NAM outcomes
+    of $0$ and $1$, respectively. Connecting lines are included only to guide the
+    eye between the discrete decision states $s_k$.}
+    \label{fig:app_myopic_nonmyopic_differences}
+\end{figure}

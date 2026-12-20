@@ -1,0 +1,84 @@
+\chapter{Policies}
+
+\section{One-step equivalence of the myopic and non-myopic policies}
+\label{sec:one_step_equivalence}
+
+Consider the non-myopic policy with only one acquisition step remaining. If NAM
+\(t\in\mathcal{U}_k\) is acquired, the policy must stop after observing its
+outcome. Its action value is therefore
+\begin{align}
+Q(s_k,t)
+&=
+-c(s_k)
++
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+R(s_{k+1}^{(t,y)},\mathrm{Stop})
+\\
+&=
+-c(s_k)
+-
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+H(Z^\ast\mid Y_t^\ast=y,t,s_k).
+\end{align}
+
+Since
+\begin{equation}
+\operatorname{EIG}(t\mid s_k)
+=
+H(Z^\ast\mid s_k)
+-
+\sum_y
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+H(Z^\ast\mid Y_t^\ast=y,t,s_k),
+\end{equation}
+we can write
+\begin{equation}
+Q(s_k,t)
+=
+-H(Z^\ast\mid s_k)
++
+\operatorname{EIG}(t\mid s_k)
+-
+c(s_k).
+\end{equation}
+
+The stopping value is
+\begin{equation}
+Q(s_k,\mathrm{Stop})
+=
+-H(Z^\ast\mid s_k).
+\end{equation}
+Hence acquiring \(t\) is preferred to stopping exactly when
+\begin{equation}
+\operatorname{EIG}(t\mid s_k)
+\geq
+c(s_k).
+\end{equation}
+
+Using
+\begin{equation}
+c(s_k)
+=
+D_{\mathrm{KL}}
+\left(
+\mathbb{P}_{\gamma}(Z^\ast\mid s_k)
+\,\middle\|\,
+\mathbb{P}(Z^\ast\mid s_k)
+\right),
+\end{equation}
+this is precisely the myopic stopping criterion in
+\cref{eqn:KL_criteria}. Moreover, because \(c(s_k)\) is the same for every
+remaining NAM,
+\begin{equation}
+\arg\max_{t\in\mathcal{U}_k} Q(s_k,t)
+=
+\arg\max_{t\in\mathcal{U}_k}
+\operatorname{EIG}(t\mid s_k).
+\end{equation}
+
+Therefore, with a one-step look-ahead horizon, the non-myopic policy reduces
+exactly to the myopic information-gain policy. Differences between the two
+policies arise only when the Bellman recursion accounts for decisions beyond the
+next acquisition.

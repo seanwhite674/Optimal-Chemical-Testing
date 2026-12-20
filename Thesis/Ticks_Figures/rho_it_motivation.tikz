@@ -1,0 +1,539 @@
+\begin{tikzpicture}[font=\small,>=Latex]
+
+
+% =========================================================
+% TOP: SAME CHEMICAL SPACE
+% =========================================================
+
+\node[
+    text=black,
+    font=\bfseries\large
+] at (7.45,9.25)
+{Same Chemical Space};
+
+
+% Left use of chemical similarity
+\node[
+    text=black,
+    font=\large,
+    align=center
+] at (3.30,8.90)
+{$\mathcal{K}(b^\ast,b_i)$};
+
+
+% Right use of chemical similarity
+\node[
+    text=black,
+    font=\large,
+    align=center
+] at (11.30,8.90)
+{$\mathcal{K}(b_i,b_j)$};
+
+
+% =========================================================
+% LEFT PANEL
+% =========================================================
+
+\draw[
+    rounded corners=2.5mm,
+    line width=0.65pt
+]
+(0,-0.15) rectangle (6.65,8.45);
+
+\node[
+    text=black,
+    font=\bfseries\large
+] at (3.33,8.10)
+{A. Analogue plausibility};
+
+
+% =========================================================
+% LEFT CHEMICAL-SPACE PLOT
+%
+% Internal plot shifted slightly LEFT and DOWN
+% to fill the panel more evenly.
+% =========================================================
+
+
+% ---------------------------------------------------------
+% Chemical-space axes
+% ---------------------------------------------------------
+
+\draw[
+    ->,
+    gray!75,
+    line width=0.55pt
+]
+(0.50,0.60) -- (5.50,0.60);
+
+\draw[
+    ->,
+    gray!75,
+    line width=0.55pt
+]
+(0.50,0.60) -- (0.50,7.15);
+
+
+% ---------------------------------------------------------
+% Candidate
+% Star denotes x*
+% ---------------------------------------------------------
+
+\node[
+    text=black!100,
+    font=\fontsize{22}{22}\selectfont,
+    inner sep=0pt
+] (xstar) at (2.90,4.00)
+{$\bigstar$};
+
+
+% =========================================================
+% HISTORICAL CHEMICAL SPACE
+% =========================================================
+
+
+% ---------------------------------------------------------
+% Far, low-weight chemicals
+% ---------------------------------------------------------
+
+\node[wlow] at (0.80,6.75) {};
+\node[wlow] at (1.70,7.05) {};
+\node[wlow] at (2.95,7.15) {};
+\node[wlow] at (4.30,6.95) {};
+\node[wlow] at (5.10,6.45) {};
+
+\node[wlow] at (0.77,5.65) {};
+\node[wlow] at (5.20,5.25) {};
+
+\node[wlow] at (0.80,2.45) {};
+\node[wlow] at (1.25,1.25) {};
+\node[wlow] at (2.60,1.10) {};
+\node[wlow] at (3.95,1.25) {};
+\node[wlow] at (5.05,1.95) {};
+
+
+% ---------------------------------------------------------
+% Low-to-medium weight chemicals
+% ---------------------------------------------------------
+
+\node[wlowmid] at (1.40,6.05) {};
+\node[wlowmid] at (2.40,6.42) {};
+\node[wlowmid] at (3.60,6.52) {};
+\node[wlowmid] at (4.55,5.85) {};
+
+\node[wlowmid] at (1.15,4.80) {};
+\node[wlowmid] at (4.80,4.65) {};
+
+\node[wlowmid] at (1.27,3.15) {};
+\node[wlowmid] at (1.80,2.10) {};
+\node[wlowmid] at (3.05,1.75) {};
+\node[wlowmid] at (4.35,2.25) {};
+
+
+% ---------------------------------------------------------
+% Medium-weight chemicals
+% ---------------------------------------------------------
+
+\node[wmid] at (1.90,5.42) {};
+\node[wmid] at (3.00,5.62) {};
+\node[wmid] at (4.05,5.25) {};
+
+\node[wmid] at (1.60,3.52) {};
+\node[wmid] at (4.40,4.05) {};
+
+\node[wmid] at (2.13,2.65) {};
+\node[wmid] at (3.55,2.52) {};
+
+
+% ---------------------------------------------------------
+% One secondary high-weight chemical
+% ---------------------------------------------------------
+
+\node[wmidhigh] at (3.90,4.45) {};
+
+
+% =========================================================
+% THREE PLAUSIBLE ANALOGUES
+% =========================================================
+
+\node[analogue] (i1) at (3.37,4.78) {};
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    above=0mm of i1
+]
+{$i_1$};
+
+
+\node[analogue] (i2) at (2.13,4.25) {};
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    above=0mm of i2
+]
+{$i_2$};
+
+
+\node[analogue] (i3) at (3.57,3.28) {};
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    above=0mm of i3
+]
+{$i_3$};
+
+
+% ---------------------------------------------------------
+% Candidate-to-analogue connections
+% ---------------------------------------------------------
+
+\draw[
+    dashed,
+    myblue!55,
+    line width=0.55pt
+]
+(xstar) -- (i1);
+
+\draw[
+    dashed,
+    myblue!55,
+    line width=0.55pt
+]
+(xstar) -- (i2);
+
+\draw[
+    dashed,
+    myblue!55,
+    line width=0.55pt
+]
+(xstar) -- (i3);
+
+
+% =========================================================
+% WEIGHT COLOUR BAR
+%
+% Kept near the right edge, but moved slightly downward
+% to align with the shifted chemical-space plot.
+% =========================================================
+
+\shade[
+    bottom color=myblue!3,
+    top color=myblue
+]
+(5.45,1.90) rectangle (5.75,6.05);
+
+\draw[
+    gray!60,
+    line width=0.3pt
+]
+(5.45,1.90) rectangle (5.75,6.05);
+
+\node[
+    font=\bfseries
+] at (5.61,6.36)
+{$w_i$};
+
+\node[
+    font=\scriptsize,
+    anchor=west
+] at (5.8,5.98)
+{high};
+
+\node[
+    font=\scriptsize,
+    anchor=west
+] at (5.8,1.95)
+{low};
+
+
+% =========================================================
+% LEFT -> RIGHT
+% =========================================================
+
+
+% ---------------------------------------------------------
+% i1: diagonal upward
+% ---------------------------------------------------------
+
+\draw[flow]
+(6.78,6.15) -- (7.60,6.72)
+node[
+    midway,
+    above,
+    text=myblue,
+    font=\bfseries
+]
+{$i_1$};
+
+
+% ---------------------------------------------------------
+% i2: horizontal
+% ---------------------------------------------------------
+
+\draw[flow]
+(6.78,4.35) -- (7.60,4.35)
+node[
+    midway,
+    above,
+    text=myblue,
+    font=\bfseries
+]
+{$i_2$};
+
+
+% ---------------------------------------------------------
+% i3: diagonal downward
+% ---------------------------------------------------------
+
+\draw[flow]
+(6.78,2.55) -- (7.60,1.72)
+node[
+    midway,
+    above,
+    text=myblue,
+    font=\bfseries
+]
+{$i_3$};
+
+
+% =========================================================
+% RIGHT PANEL
+% =========================================================
+
+\draw[
+    rounded corners=2.5mm,
+    line width=0.65pt
+]
+(7.70,-0.15) rectangle (14.90,8.45);
+
+\node[
+    text=black,
+    font=\bfseries\large
+] at (11.30,8.10)
+{B. Local NAM transfer};
+
+
+% =========================================================
+% LOCAL CHEMICAL SPACE AROUND i_1
+% =========================================================
+
+\draw[
+    rounded corners=1.7mm,
+    draw=gray!55
+]
+(7.95,5.53) rectangle (14.65,7.65);
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    anchor=west
+] at (8.15,7.42)
+{$i_1$};
+
+
+% focal analogue
+\node[localanchor] (a1) at (10.70,6.55) {};
+
+
+% ---------------------------------------------------------
+% Weighted neighbours
+% ---------------------------------------------------------
+
+\node[agreeL] (a1n1) at (9.65,7.23)
+{\scriptsize $\checkmark$};
+
+\node[agreeM] (a1n2) at (9.70,5.82)
+{\tiny $\checkmark$};
+
+\node[agreeL] (a1n3) at (10.65,7.32)
+{\scriptsize $\checkmark$};
+
+\node[agreeM] (a1n4) at (11.50,5.85)
+{\tiny $\checkmark$};
+
+\node[agreeS] (a1n5) at (11.75,6.90)
+{\tiny $\checkmark$};
+
+\node[disagreeS] (a1n6) at (10.55,5.68)
+{\tiny $\times$};
+
+
+% ---------------------------------------------------------
+% Every neighbour connected to focal analogue
+% ---------------------------------------------------------
+
+\draw[neighbourhood] (a1) -- (a1n1);
+\draw[neighbourhood] (a1) -- (a1n2);
+\draw[neighbourhood] (a1) -- (a1n3);
+\draw[neighbourhood] (a1) -- (a1n4);
+\draw[neighbourhood] (a1) -- (a1n5);
+\draw[neighbourhood] (a1) -- (a1n6);
+
+
+% transfer label
+\node[
+    font=\Large
+] at (13.35,6.55)
+{$\rho_{i_1,t}>0$};
+
+
+% =========================================================
+% LOCAL CHEMICAL SPACE AROUND i_2
+% =========================================================
+
+\draw[
+    rounded corners=1.7mm,
+    draw=gray!55
+]
+(7.95,3.08) rectangle (14.65,5.20);
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    anchor=west
+] at (8.15,4.97)
+{$i_2$};
+
+
+% focal analogue
+\node[localanchor] (a2) at (10.70,4.10) {};
+
+
+% ---------------------------------------------------------
+% Mixed weighted neighbourhood
+% ---------------------------------------------------------
+
+\node[agreeL] (a2n1) at (9.65,4.85)
+{\scriptsize $\checkmark$};
+
+\node[agreeS] (a2n2) at (9.85,3.35)
+{\tiny $\checkmark$};
+
+\node[agreeM] (a2n3) at (10.80,4.90)
+{\tiny $\checkmark$};
+
+\node[disagreeM] (a2n4) at (11.55,3.38)
+{\tiny $\times$};
+
+\node[disagreeL] (a2n5) at (11.65,4.65)
+{\scriptsize $\times$};
+
+\node[disagreeS] (a2n6) at (10.55,3.28)
+{\tiny $\times$};
+
+
+% ---------------------------------------------------------
+% Every neighbour connected to focal analogue
+% ---------------------------------------------------------
+
+\draw[neighbourhood] (a2) -- (a2n1);
+\draw[neighbourhood] (a2) -- (a2n2);
+\draw[neighbourhood] (a2) -- (a2n3);
+\draw[neighbourhood] (a2) -- (a2n4);
+\draw[neighbourhood] (a2) -- (a2n5);
+\draw[neighbourhood] (a2) -- (a2n6);
+
+
+% transfer label
+\node[
+    font=\Large
+] at (13.35,4.10)
+{$\rho_{i_2,t}=0$};
+
+
+% =========================================================
+% LOCAL CHEMICAL SPACE AROUND i_3
+% =========================================================
+
+\draw[
+    rounded corners=1.7mm,
+    draw=gray!55
+]
+(7.95,0.65) rectangle (14.65,2.75);
+
+\node[
+    text=myblue,
+    font=\bfseries,
+    anchor=west
+] at (8.15,2.52)
+{$i_3$};
+
+
+% focal analogue
+\node[localanchor] (a3) at (10.70,1.65) {};
+
+
+% ---------------------------------------------------------
+% Mostly disagreeing weighted neighbourhood
+% ---------------------------------------------------------
+
+\node[disagreeL] (a3n1) at (9.65,2.38)
+{\scriptsize $\times$};
+
+\node[disagreeM] (a3n2) at (9.85,0.92)
+{\tiny $\times$};
+
+\node[disagreeL] (a3n3) at (10.80,2.47)
+{\scriptsize $\times$};
+
+\node[disagreeM] (a3n4) at (11.58,0.95)
+{\tiny $\times$};
+
+\node[disagreeS] (a3n5) at (11.75,2.10)
+{\tiny $\times$};
+
+\node[agreeS] (a3n6) at (10.52,0.85)
+{\tiny $\checkmark$};
+
+
+% ---------------------------------------------------------
+% Every neighbour connected to focal analogue
+% ---------------------------------------------------------
+
+\draw[neighbourhood] (a3) -- (a3n1);
+\draw[neighbourhood] (a3) -- (a3n2);
+\draw[neighbourhood] (a3) -- (a3n3);
+\draw[neighbourhood] (a3) -- (a3n4);
+\draw[neighbourhood] (a3) -- (a3n5);
+\draw[neighbourhood] (a3) -- (a3n6);
+
+
+% transfer label
+\node[
+    font=\Large
+] at (13.35,1.65)
+{$\rho_{i_3,t}<0$};
+
+
+% =========================================================
+% LEGEND
+% =========================================================
+
+\node[
+    agreeM
+] (leg1) at (9.6,0.27)
+{\tiny $\checkmark$};
+
+\node[
+    right=1mm of leg1,
+    font=\small
+]
+{agreement};
+
+
+\node[
+    disagreeM
+] (leg2) at (12.05,0.27)
+{\tiny $\times$};
+
+\node[
+    right=1mm of leg2,
+    font=\small
+]
+{disagreement};
+
+
+\end{tikzpicture}

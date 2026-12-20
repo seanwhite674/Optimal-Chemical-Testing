@@ -1,0 +1,367 @@
+\chapter{Background}
+\label{chap:background}
+This chapter introduces the background motivating the methodology developed in this thesis. We first review chemical hazard assessment, together with the experimental and computational information sources used for skin sensitisation. We then introduce sequential information acquisition before identifying the research gap addressed in the remainder of the thesis.
+
+\section{Toxicology and hazard identification}
+\label{sec:Toxic_Hazard}
+
+When a new chemical is developed or considered for use, whether in drug discovery, consumer products, or industrial applications, an important question is whether it has the potential to cause adverse effects. Toxicology is the study of the adverse effects of chemical or physical agents on living organisms~\cite{toxicology_book}, and the evidence generated through toxicological testing is used in risk assessments to evaluate the likelihood and severity of harm under specified exposure conditions. This assessment is commonly divided into four components: hazard identification, dose--response analysis, exposure assessment, and risk characterisation~\cite{toxicity_testing_21st}. Hazard identification concerns the qualitative determination of the adverse effects that a chemical is capable of producing.
+
+For many human-health hazards, the adverse effect of interest cannot be established directly through controlled testing in humans, particularly during the early stages of chemical assessment. Consequently, hazard identification relies on experimental and computational evidence from other sources to infer the likely behaviour of previously uncharacterised chemicals. Historically, much of this evidence has been generated through animal-based testing, although alternative approaches are playing an increasingly important role.
+
+\subsection{New approach methodologies}
+\label{sec:NAMs}
+
+The expanding collection of alternative experimental and computational approaches used in chemical safety assessment is commonly referred to as New Approach Methodologies (NAMs)~\cite{NAMs}. NAMs encompass a range of methods intended to support chemical safety assessment while reducing reliance on traditional animal testing. These include
+\textit{in vitro} methods, which investigate biological responses in isolated cells,
+tissues, or other biological systems outside the intact organism~\cite{in_vitro}.
+\textit{In chemico} methods examine chemical interactions directly without
+requiring a cellular or whole-organism test system. \textit{In silico} approaches use computational models and existing data to predict chemical properties or biological responses.
+
+These approaches provide different forms of evidence about the behaviour of a chemical, but no individual NAM necessarily provides direct observation of the ultimate hazard endpoint of interest. Hazard assessment therefore often requires evidence from multiple NAMs to be combined in order to support a final hazard prediction. Since these information sources probe different aspects of the underlying biological response and provide only indirect evidence of the final endpoint, the resulting predictions are subject to uncertainty~\cite{toxicology_book}. Skin sensitisation provides a particularly well-developed example of this setting, with different NAMs designed to probe distinct stages of the biological pathway leading to the adverse outcome.
+
+\subsection{Skin sensitisation}
+\label{sec:Skin_Sensitisation}
+
+Skin sensitisation is a human-health hazard in which repeated exposure to a substance can induce an allergic response~\cite{skin_sensitiser}. The biological mechanisms underlying skin sensitisation
+have been organised into an Adverse Outcome Pathway (AOP), which describes a sequence of
+key events (KEs) linking an initial molecular interaction to the adverse outcome of
+allergic contact dermatitis~\cite{Guideline_497_defined_approaches}. In the established AOP for skin sensitisation, the pathway begins with the binding of electrophilic substances to skin proteins (KE1), followed by activation of keratinocytes (KE2), activation of dendritic cells (KE3), and ultimately T-cell proliferation (KE4)~\cite{Guideline_497_defined_approaches}.
+
+Historically, skin sensitisation assessment relied heavily on animal-based methods such as the Local Lymph Node Assay (LLNA). More recently, NAMs targeting individual key events of the AOP have been developed. Three such methods are the Direct Peptide Reactivity Assay (DPRA), which addresses KE1~\cite{DPRA_KE_1}, KeratinoSens which addresses KE2~\cite{KeratinoSens_KE_2} and the human Cell Line Activation Test (h-CLAT) which addresses KE3~\cite{h-CLAT_KE3}. These three NAMs form the experimental information sources considered in this work. 
+
+
+\subsection{Combining information: defined approaches}
+\label{sec:Defined_Approaches}
+
+To translate evidence from multiple NAMs into a final assessment, frameworks known as Defined Approaches (DAs) have been developed to specify how different information sources should be interpreted and combined~\cite{Guideline_497_defined_approaches}. A DA consists of a predefined set of information sources together with a fixed Data Interpretation Procedure (DIP), such as a rule-based or mathematical model, which produces a prediction/classification without requiring additional expert judgement.
+
+Two sequential approaches to skin sensitisation hazard identification are particularly relevant: the KE3/1 DA~\cite{KE3/1_background, KE3/1} and the ``2 out of 3'' (2o3) DA~\cite{2o3_background, Guideline_497_defined_approaches}, both illustrated in~\Cref{fig:DAs}. The KE3/1 DA uses a fixed ordering of NAMs and testing always begins with the h-CLAT NAM. A positive result leads directly to classification as a sensitiser. If the KE3 result is negative, DPRA is subsequently performed. A positive DPRA result leads to classification as a sensitiser, whereas a negative result leads to classification as a non-sensitiser. In the ``2 out of 3'' (2o3) DA the order of NAMs is unspecified. Two NAMs addressing distinct key events are initially performed. If the first two NAM outcomes are concordant, meaning that they give the same sensitiser or non-sensitiser classification, the chemical is assigned to that corresponding category. If they disagree, the remaining NAM is performed and the majority classification across the three NAMs determines the final outcome.
+
+Both DAs acquire information sequentially, in the sense that whether an additional NAM is performed depends on the outcomes already observed. They differ, however, in the structure of this sequence. The 2o3 DA leaves the assay order unspecified and performs the third NAM only when the first two results disagree, whereas the KE3/1 strategy follows a fixed ordering, beginning with h-CLAT and proceeding to DPRA only following a negative h-CLAT result. Consequently, KE3/1 reaches a decision after one or two NAMs,
+whereas the 2o3 approach requires two or three.
+
+The different decision rules also give the approaches different operating
+characteristics. KE3/1 is inherently more sensitivity-oriented, where
+sensitivity refers to the ability to correctly identify sensitising chemicals.
+A positive result from either NAM is sufficient for classification as a
+sensitiser, whereas the 2o3 DA requires concordant positive results from at
+least two NAMs~\cite{KE3/1}. This sensitivity-oriented behaviour is reflected
+in reported evaluations, although the magnitude of the difference depends on
+the chemical dataset and reference standard used.
+
+Other DAs are outlined for different skin sensitisation assessment objectives, including potency categorisation and the derivation of a quantitative dose level for use in risk assessment~\cite{Guideline_497_defined_approaches}.
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{%
+        \resizebox{1.03\textwidth}{!}{
+            \input{Ticks_Figures/2o3DA.tikz}}}
+    \caption[Skin sensitisation defined approaches]{
+        Schematic of the 2-out-of-3 and KE 3/1 defined approaches for skin sensitisation.}
+    \label{fig:DAs}
+\end{figure}
+
+\subsection{In silico approaches}
+\label{sec:in_silico}
+
+The defined approaches listed above all use experimental tests as information sources. This, however, is not a general restriction of defined approaches. Computational predictions may also be incorporated as information sources, as in integrated testing strategies that combine \textit{in silico} predictions with experimental assays~\cite{Guideline_497_defined_approaches}.
+
+One important class of \textit{in silico} models is the quantitative structure--activity relationship (QSAR), in which chemical structure is represented using quantitative molecular descriptors, $\mathbf{x}$, and a predictive relationship $f(\mathbf{x})$ is learned between these descriptors and an endpoint of interest~\cite{GlobalQSARModels}. A range of statistical and machine-learning approaches may be used to learn this relationship. For example, a previous study constructed a multilayer perceptron for skin sensitisation using seven molecular descriptors selected from a larger set of calculated structural descriptors~\cite{GlobalQSARModels}.
+
+Read-across instead predicts the endpoint of a target chemical by extrapolating from experimentally characterised chemicals considered sufficiently similar to it, where similarity is commonly defined using chemical
+structure~\cite{Read-Across_Flaws}. An attractive feature of read-across is that the basis of a prediction can be related directly to the selected analogues and the criteria used to establish their similarity. However,
+modern computational approaches do not necessarily treat QSAR, structural alerts and read-across as completely separate methodologies. These sources of information may be combined within a single prediction workflow. For example,
+the OECD QSAR Toolbox first groups chemicals using mechanistic structural alerts before applying a similarity-based read-across procedure~\cite{Read-Across_Flaws}.
+
+These computational approaches can provide useful predictive performance, although reported performance varies substantially across models and datasets~\cite{GlobalQSARModels,Read-Across_Flaws}. Their reliability depends
+on factors including the chemical space represented by the available data, the balance of sensitising and non-sensitising chemicals, and, for analogue-based approaches, the availability of relevant analogues.
+
+A particular challenge for read-across is the presence of ``activity cliffs'', where structurally similar chemicals exhibit different toxicological outcomes. Such cases violate the central assumption that structural similarity implies
+toxicological similarity and can therefore lead to misleading read-across predictions. Previous work has demonstrated this failure mode by identifying highly structurally similar chemicals with discordant experimental
+sensitisation outcomes, thereby highlighting regions of chemical space in which similarity alone provides an unreliable basis for extrapolation~\cite{Read-Across_Flaws}.
+
+The approaches described above illustrate that chemical hazard assessment may draw on multiple sources of experimental and computational evidence. Defined approaches specify in advance how these sources are to be combined and, where testing is sequential, the conditions under which additional assays are performed. The following section considers sequential information acquisition more generally. 
+
+\section{Sequential information acquisition}
+\label{sec:Sequential_information_acquisition}
+
+Sequential information acquisition arises in settings where information is costly to obtain, making it necessary to decide both which information source should be acquired next and when sufficient information has been gathered to stop. In contrast to the fixed decision rules used by the defined approaches in~\cref{sec:Defined_Approaches}, a more flexible formulation allows these decisions to be made adaptively according to the information available for the individual case.
+
+To place this problem in a broader methodological context, similar
+information-acquisition problems arise in machine-learning classification, where
+the objective is typically to learn the conditional distribution of an output $Z$
+given an input feature vector $\mathbf{y}\in\mathbb{R}^d$, that is,
+$\mathbb{P}(Z\mid\mathbf{y})$. In the chemical-testing setting, $Z$ corresponds to
+the underlying hazard classification and components of $\mathbf{y}$ to the outcomes
+of individual NAMs. Difficulties arise when either the output label $Z$ or
+components of the input vector $\mathbf{y}$ are unavailable and costly to obtain.
+These two cases motivate the related settings of active learning and active feature
+acquisition.
+
+In active learning, a predictive model is trained on a labelled dataset
+\begin{equation}
+    \mathcal{D} = \{(\mathbf{y}_n,Z_n)\}_{n=1}^{N},
+\end{equation}
+together with a pool of unlabelled inputs
+\begin{equation}
+    \mathcal{P} = \{(\mathbf{y}_m, ?)\}_{m=1}^{M}.
+\end{equation}
+The objective is to determine which unlabelled input should be labelled next in
+order to improve the overall predictive performance of the
+model~\cite{Active_Learning}.
+
+In contrast, active feature acquisition considers a fixed instance for which some
+features have not yet been observed. For example,
+\begin{equation}
+    \mathbf{y}_i = (y_{i,1},y_{i,2}, ?, ?, y_{i,d}).
+\end{equation}
+The objective is to determine which missing feature should be acquired next in
+order to improve the prediction for that particular
+instance~\cite{Active_Feature_Acquisition}. The chemical-testing problem is most
+closely related to this setting, where the candidate chemical is fixed while the
+outcomes of unperformed NAMs act as costly measurements that may be acquired
+sequentially.
+
+In both settings, a criterion is required to determine which currently unavailable piece of information is most valuable to acquire. We next consider an information-theoretic approach to this decision.
+
+\subsection{Information-theoretic acquisition}
+
+Bayesian experimental design (BED) provides a general framework for selecting
+experiments according to the expected utility of their possible outcomes~\cite{Modern_Overview_Optimisation}. Let $Z$ denote the quantity of interest that
+we wish to estimate. Our current uncertainty about $Z$ is represented by the
+probability distribution $\mathbb{P}(Z)$. For a candidate experiment
+$t\in\mathcal{T}$, let $Y_t$ denote its possible outcome. A model
+$\mathbb{P}(Y_t\mid Z,t)$ describes the distribution of this outcome conditional
+on $Z$. Throughout this section, both $Z$ and $Y_t$ are taken to be discrete
+random variables, consistent with the classification setting considered in this
+work.
+
+Together, these define the predictive distribution of the experimental outcome,
+\begin{equation}
+    \mathbb{P}(Y_t=y\mid t)
+    =
+    \sum_{z}
+    \mathbb{P}(Y_t=y\mid Z=z,t)\,
+    \mathbb{P}(Z=z),
+\end{equation}
+where uncertainty in $Z$ has been marginalised. If experiment $t$ is then
+performed and outcome $Y_t=y$ is observed, the belief about $Z$ is updated
+according to
+\begin{equation}
+\label{eqn:underlying_variable_update}
+    \mathbb{P}(Z\mid Y_t=y,t)
+    =
+    \frac{
+        \mathbb{P}(Y_t=y\mid Z,t)\,
+        \mathbb{P}(Z)
+    }{
+        \mathbb{P}(Y_t=y\mid t)
+    }.
+\end{equation}
+
+To choose which experiment to perform, we quantify the expected reduction in
+uncertainty about $Z$. A common measure of uncertainty is the Shannon entropy,
+\begin{equation}
+    H(Z)
+    =
+    -\sum_{z}
+    \mathbb{P}(Z=z)
+    \log \mathbb{P}(Z=z),
+\end{equation}
+where the sum is taken over the possible values of $Z$.
+
+Since the outcome of an experiment is unknown before it is performed, candidate
+experiments are compared using their expected information gain,
+\begin{align}
+    \operatorname{EIG}_{Z}(t)
+    &= H(Z)
+    - \mathbb{E}_{Y_t}
+    \left[
+        H(Z\mid Y_t,t)
+    \right] \\
+    &= H(Z)
+    - \sum_y
+    \mathbb{P}(Y_t=y\mid t)\,
+    H(Z\mid Y_t=y,t).
+\end{align}
+Equivalently, expected information gain is the expected Kullback--Leibler (KL)
+divergence between the posterior and current beliefs. For discrete distributions
+$P$ and $Q$,
+\begin{equation}
+    D_{\mathrm{KL}}(P\|Q)
+    =
+    \sum_z
+    P(z)
+    \log\left(\frac{P(z)}{Q(z)}\right).
+\end{equation}
+Hence,
+\begin{equation}
+    \operatorname{EIG}_{Z}(t)
+    =
+    \sum_y
+    \mathbb{P}(Y_t=y\mid t)\,
+    D_{\mathrm{KL}}
+    \left(
+        \mathbb{P}(Z\mid Y_t=y,t)
+        \,\middle\|\,
+        \mathbb{P}(Z)
+    \right).
+\end{equation}
+A derivation of this equivalence is given in Appendix~\ref{app:info_gain_KL_divergence}.
+
+\subsection{Myopic acquisition}
+
+A typical sequential acquisition strategy is to select the experiment with the
+greatest expected information gain at each decision step~\cite{ACTMED}. We refer to
+this as a myopic policy because each experiment is valued only according to its immediate expected reduction in uncertainty, without accounting for the future decisions that may follow its outcome. After the selected experiment is performed and its outcome observed, the current information state is updated and the remaining experiments are re-evaluated. This process is repeated as new information is acquired.
+
+Let $s_k$ denote the information state after $k$ observations and let
+$\mathcal{U}_k$ denote the set of experiments that remain available. For an
+experiment $t\in\mathcal{U}_k$, the expected information gain conditional on the
+current state is written as $\operatorname{EIG}_{Z}(t\mid s_k)$. A myopic
+acquisition policy selects
+\begin{equation}
+    t_k^{\ast}
+    =
+    \arg\max_{t\in\mathcal{U}_k}
+    \operatorname{EIG}_{Z}(t\mid s_k).
+\end{equation}
+After observing the outcome of $t_k^\ast$, the information state is updated and the
+rule is applied again to the remaining experiments. This rule is myopic because
+each experiment is evaluated only according to the immediate reduction in
+uncertainty expected from its outcome.
+
+Expected information gain measures the benefit of acquiring additional information,
+but does not by itself assign a cost to acquisition or a value to stopping. Since
+$\operatorname{EIG}_{Z}(t\mid s_k)\geq 0$ and the optimisation is performed only
+over the remaining experiments, the policy has no mechanism for preferring
+termination to further acquisition. A separate stopping criterion is therefore
+required to determine when the expected benefit of an additional experiment is no
+longer sufficient to justify its acquisition.
+
+\subsection{Non-myopic sequential decision making}
+
+The myopic acquisition strategy described above evaluates each experiment according
+to its immediate expected information gain. In a sequential setting, however, this
+can be suboptimal because the value of a current experiment may also depend on the
+future decisions that become available after its outcome is
+observed~\cite{sequential_dynamic_programming}. We refer to a policy that accounts
+for these downstream decisions as non-myopic. A more general formulation
+therefore treats sequential acquisition as a stochastic dynamic decision problem.
+The information state \(s_k\) is assumed to contain all information required for
+future decision making, so that future outcomes and decisions depend on the
+acquisition history only through the current state.
+
+Unlike the information-gain acquisition rule, for which stopping must be imposed
+through a separate criterion, stopping can now be included directly as an available
+action. The action set after $k$ observations is therefore
+\begin{equation}
+    \mathcal{A}(s_k)
+    =
+    \mathcal{U}_k \cup \{\mathrm{Stop}\}.
+\end{equation}
+
+Taking this approach, we seek to design a policy $\pi$ that maximises the expected
+total utility
+\begin{equation}
+    U(\pi)
+    :=
+    \mathbb{E}^{\pi}
+    \left[
+        \sum_{k=0}^{\tau_{\pi}-1}
+        r_k(s_k,t_k)
+        +
+        r_{\mathrm{stop}}(s_{\tau_{\pi}})
+    \right],
+\end{equation}
+where $\tau_{\pi}$ denotes the decision step at which policy $\pi$ chooses to stop,
+$t_k\in\mathcal{U}_k$ is the experiment selected at step $k<\tau_{\pi}$,
+$r_k(s_k,t_k)$ is the immediate utility associated with performing that experiment,
+and $r_{\mathrm{stop}}(s_{\tau_{\pi}})$ is the utility associated with terminating
+acquisition in the final state.
+
+Rather than optimising this objective directly over all possible policies, dynamic
+programming assigns to each state a value function \(V_k(s_k)\), representing the
+maximum expected utility obtainable from that state onwards. The value function satisfies the Bellman recursion,
+\begin{equation}
+\label{eqn:bellman_background}
+V_k(s_k)
+=
+\max
+\left\{
+r_{\mathrm{stop}}(s_k),
+\;
+\max_{t\in\mathcal{U}_k}
+\left[
+r_k(s_k,t)
++
+\sum_y
+\mathbb{P}(Y_t=y\mid s_k,t)\,
+V_{k+1}\!\left(s_{k+1}^{(t,y)}\right)
+\right]
+\right\}.
+\end{equation}
+The corresponding optimal policy selects the action attaining this maximum,
+\begin{equation}
+\label{eqn:optimal_nonmyopic_policy_background}
+\pi_k^\ast(s_k)
+=
+\arg\max_{a\in\mathcal{A}(s_k)}
+\begin{cases}
+r_{\mathrm{stop}}(s_k),
+& a=\mathrm{Stop},
+\\[6pt]
+\displaystyle
+r_k(s_k,a)
++
+\sum_y
+\mathbb{P}(Y_a=y\mid s_k,a)\,
+V_{k+1}\!\left(s_{k+1}^{(a,y)}\right),
+& a\in\mathcal{U}_k.
+\end{cases}
+\end{equation}
+The Bellman recursion therefore balances the immediate utility of an action with
+the optimal expected utility obtainable from subsequent decisions.
+
+How the recursion is solved depends on the size of the reachable state space.
+For small problems it can be solved exactly by backward induction, whereas larger
+problems may require approximate dynamic programming methods. The resulting
+policy accounts for both the immediate value of an experiment and the value of
+the future decisions enabled by its possible outcomes.
+
+\section{Research gap}
+\label{sec:Research_Gap}
+The preceding sections highlight two complementary limitations in current chemical
+hazard assessment. The defined approaches reviewed in
+\cref{sec:Defined_Approaches} demonstrate how NAM evidence can be combined
+sequentially for skin sensitisation, but their testing pathways are specified in
+advance. In contrast, the sequential information-acquisition methods introduced in
+\cref{sec:Sequential_information_acquisition} allow both information selection and
+stopping to adapt to the evidence available for an individual case. This suggests a
+natural opportunity to make chemical testing itself more adaptive.
+
+A second limitation arises from the use of chemical similarity in read-across.
+As discussed in \cref{sec:in_silico}, chemically similar compounds need not exhibit
+similar biological responses, particularly in the presence of activity- or
+response-cliff behaviour. This motivates going beyond the use of chemical
+similarity solely to identify plausible analogues, and instead using local chemical
+context to assess how reliably the individual NAM responses of those analogues
+should transfer to a candidate chemical.
+
+Together, these observations motivate the framework developed in this thesis,
+a probabilistic read-across model in which analogue plausibility and NAM
+transferability are treated separately, embedded within an adaptive sequential
+acquisition policy that determines which NAM to acquire next and when to stop.
+The resulting decision process is illustrated in~\cref{fig:sequential_decision_making}.
+
+\begin{figure}[h!]
+    \centering
+    \makebox[\textwidth][c]{%
+        \resizebox{1.03\textwidth}{!}{
+            \input{Ticks_Figures/sequential_approach.tikz}}}
+    \caption[Adaptive sequential NAM acquisition]{
+    Schematic of the proposed adaptive sequential testing framework. The NAMs are shown
+    generically because the framework is not specific to a particular set of NAMs. At decision step $k$, any remaining NAM $t\in\mathcal{U}_k$ may be selected.}
+    \label{fig:sequential_decision_making}
+\end{figure}

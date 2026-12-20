@@ -1,0 +1,435 @@
+% =========================================================
+% Defined approaches for skin sensitisation
+% =========================================================
+
+\definecolor{outlineblue}{RGB}{39,65,115}
+\definecolor{assayfill}{RGB}{204,205,235}
+\definecolor{chemgreen}{RGB}{108,166,56}
+\definecolor{deepblue}{RGB}{28,27,112}
+\definecolor{panelgrey}{RGB}{247,247,247}
+\definecolor{keygrey}{RGB}{232,232,232}
+
+\begin{tikzpicture}[
+    x=1cm,
+    y=1cm,
+    font=\small,
+    >=Latex,
+    arrow/.style={
+        ->,
+        line width=0.9pt,
+        draw=black
+    },
+    connector/.style={
+        line width=0.9pt,
+        draw=black
+    },
+    assay/.style={
+        ellipse,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=assayfill,
+        minimum width=1.85cm,
+        minimum height=0.65cm,
+        align=center,
+        inner sep=1pt
+    },
+    chemical/.style={
+        signal,
+        signal from=west,
+        signal to=east,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=chemgreen,
+        text=white,
+        minimum width=2.20cm,
+        minimum height=0.62cm,
+        align=center
+    },
+    decision/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=1.80cm,
+        minimum height=0.55cm,
+        align=center,
+        inner sep=2pt
+    },
+    result/.style={
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=deepblue,
+        text=white,
+        minimum height=0.80cm,
+        align=center,
+        font=\bfseries\small,
+        inner xsep=5pt
+    },
+    paneltitle/.style={
+        font=\bfseries\small,
+        text=outlineblue
+    }
+]
+
+
+% =========================================================
+% SHARED AVAILABLE ASSAYS KEY
+% =========================================================
+
+\draw[
+    draw=outlineblue,
+    dashed,
+    line width=0.8pt,
+    fill=keygrey,
+    rounded corners=2pt
+]
+    (2.75,8.55) rectangle (13.75,10.00);
+
+\node[
+    font=\bfseries\small
+] at (8.25,9.65)
+    {Available NAMs};
+
+\node[
+    assay,
+    minimum width=2.15cm
+] at (4.85,9.00)
+    {DPRA};
+
+\node[
+    assay,
+    minimum width=2.15cm
+] at (8.25,9.00)
+    {h-CLAT};
+
+\node[
+    assay,
+    minimum width=2.30cm
+] at (11.65,9.00)
+    {KeratinoSens};
+
+
+% =========================================================
+% PANEL BACKGROUNDS
+% =========================================================
+
+% Left panel
+\draw[
+    draw=outlineblue!45,
+    line width=0.7pt,
+    fill=panelgrey,
+    rounded corners=3pt
+]
+    (0.15,-1.25) rectangle (7.35,8.05);
+
+% Right panel
+\draw[
+    draw=outlineblue!45,
+    line width=0.7pt,
+    fill=panelgrey,
+    rounded corners=3pt
+]
+    (7.70,-1.25) rectangle (16.35,8.05);
+
+
+% =========================================================
+% PANEL TITLES
+% =========================================================
+
+\node[
+    paneltitle
+] at (3.75,7.66)
+    {2-out-of-3 (2o3) DA};
+
+\node[
+    paneltitle
+] at (11.05,7.66)
+    {KE 3/1 DA};
+
+
+% =========================================================
+% LEFT PANEL: 2-OUT-OF-3
+% =========================================================
+
+\node[chemical] (chem23) at (3.95,6.85)
+    {Test Chemical};
+
+
+% ---------------------------------------------------------
+% First two assays
+% ---------------------------------------------------------
+
+\node[assay] (A) at (2.50,5.25)
+    {NAM A};
+
+\node[assay] (B) at (5.40,5.25)
+    {NAM B};
+
+
+% ---------------------------------------------------------
+% Concordance
+% ---------------------------------------------------------
+
+\node[decision] (concord) at (3.95,3.35)
+    {Concordant?};
+
+
+% ---------------------------------------------------------
+% Concordant-pair classification
+% ---------------------------------------------------------
+
+\node[
+    result,
+    minimum width=2.35cm
+] (classconcord) at (2.15,0.80)
+    {Concordant pair\\classification};
+
+
+% ---------------------------------------------------------
+% Third assay
+% ---------------------------------------------------------
+
+\node[assay] (C) at (5.65,1.7)
+    {NAM C};
+
+
+% ---------------------------------------------------------
+% 2/3 classification
+% ---------------------------------------------------------
+
+\node[
+    result,
+    minimum width=2.45cm
+] (classmajority) at (5.65,-0.20)
+    {2/3 majority\\classification};
+
+
+% ---------------------------------------------------------
+% Test chemical -> Assay A/B
+% ---------------------------------------------------------
+
+\draw[connector]
+    (chem23.south) -- (3.95,6.05);
+
+\draw[connector]
+    (2.50,6.05) -- (5.40,6.05);
+
+\draw[arrow]
+    (2.50,6.05) -- (A.north);
+
+\draw[arrow]
+    (5.40,6.05) -- (B.north);
+
+
+% ---------------------------------------------------------
+% Assay A/B -> Concordant?
+% ---------------------------------------------------------
+
+\draw[connector]
+    (A.south) -- (2.50,4.40);
+
+\draw[connector]
+    (B.south) -- (5.40,4.40);
+
+\draw[connector]
+    (2.50,4.40) -- (5.40,4.40);
+
+\draw[arrow]
+    (3.95,4.40) -- (concord.north);
+
+
+% ---------------------------------------------------------
+% Yes
+% ---------------------------------------------------------
+
+\node[
+    font=\bfseries\small,
+    text=outlineblue
+] at (2.15,3.58)
+    {Yes};
+
+\draw[connector]
+    (concord.west) -- (2.15,3.35);
+
+\draw[arrow]
+    (2.15,3.35) -- (classconcord.north);
+
+
+% ---------------------------------------------------------
+% No
+% ---------------------------------------------------------
+
+\node[
+    font=\bfseries\small,
+    text=outlineblue
+] at (5.65,3.58)
+    {No};
+
+\draw[connector]
+    (concord.east) -- (5.65,3.35);
+
+\draw[arrow]
+    (5.65,3.35) -- (C.north);
+
+
+% ---------------------------------------------------------
+% Assay C -> final classification
+% ---------------------------------------------------------
+
+\draw[arrow]
+    (C.south) -- (classmajority.north);
+
+
+% =========================================================
+% RIGHT PANEL: KE 3/1 STS
+% =========================================================
+
+
+\begin{scope}[xshift=-0.75cm]
+\node[chemical] (chem31) at (11.80,6.85)
+    {Test Chemical};
+
+
+% ---------------------------------------------------------
+% h-CLAT
+% ---------------------------------------------------------
+
+\node[assay] (hclat31) at (11.80,5.65)
+    {h-CLAT};
+
+
+% ---------------------------------------------------------
+% First outcomes
+% ---------------------------------------------------------
+
+\node[decision] (pos1) at (9.95,4.00)
+    {Positive};
+
+\node[decision] (neg1) at (13.65,4.00)
+    {Negative};
+
+
+% ---------------------------------------------------------
+% DPRA
+% ---------------------------------------------------------
+
+\node[assay] (dpra31) at (13.65,2.55)
+    {DPRA};
+
+
+% ---------------------------------------------------------
+% DPRA outcomes
+% Symmetric around DPRA
+% ---------------------------------------------------------
+
+\node[decision] (pos2) at (12.00,0.95)
+    {Positive};
+
+\node[decision] (neg2) at (15.30,0.95)
+    {Negative};
+
+
+% ---------------------------------------------------------
+% Final outcomes
+% ---------------------------------------------------------
+
+\node[
+    result,
+    minimum width=2.35cm
+] (sens31) at (9.95,-0.55)
+    {Sensitiser};
+
+\node[
+    result,
+    minimum width=2.25cm
+] (notclass31) at (15.30,-0.55)
+    {Non Sensitiser};
+
+
+% ---------------------------------------------------------
+% Test chemical -> h-CLAT
+% ---------------------------------------------------------
+
+\draw[arrow]
+    (chem31.south) -- (hclat31.north);
+
+
+% ---------------------------------------------------------
+% h-CLAT -> first outcomes
+% ---------------------------------------------------------
+
+\draw[connector]
+    (hclat31.south) -- (11.80,4.85);
+
+\draw[connector]
+    (9.95,4.85) -- (13.65,4.85);
+
+\draw[arrow]
+    (9.95,4.85) -- (pos1.north);
+
+\draw[arrow]
+    (13.65,4.85) -- (neg1.north);
+
+
+% ---------------------------------------------------------
+% Positive h-CLAT path
+% ---------------------------------------------------------
+
+\draw[connector]
+    (pos1.south) -- (9.95,0.30);
+
+
+% ---------------------------------------------------------
+% Negative h-CLAT -> DPRA
+% ---------------------------------------------------------
+
+\draw[arrow]
+    (neg1.south) -- (dpra31.north);
+
+
+% ---------------------------------------------------------
+% DPRA -> Positive / Negative split
+% Shorter stem before branching
+% ---------------------------------------------------------
+
+\draw[connector]
+    (dpra31.south) -- (13.65,1.85);
+
+\draw[connector]
+    (12.00,1.85) -- (15.30,1.85);
+
+\draw[arrow]
+    (12.00,1.85) -- (pos2.north);
+
+\draw[arrow]
+    (15.30,1.85) -- (neg2.north);
+
+
+% ---------------------------------------------------------
+% Positive DPRA -> Skin Sensitiser
+% Joins the first positive path earlier
+% ---------------------------------------------------------
+
+\draw[connector]
+    (pos2.south) -- (12.00,0.30);
+
+\draw[connector]
+    (12.00,0.30) -- (9.95,0.30);
+
+\draw[arrow]
+    (9.95,0.30) -- (sens31.north);
+
+
+% ---------------------------------------------------------
+% Negative DPRA -> Not Classified
+% ---------------------------------------------------------
+
+\draw[arrow]
+    (neg2.south) -- (notclass31.north);
+
+\end{scope}
+
+
+\end{tikzpicture}

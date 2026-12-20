@@ -1,0 +1,56 @@
+\chapter{Introduction}
+
+When a new chemical is developed or considered for use, an important question is whether it has the potential to cause adverse effects. For many human-health hazards, this cannot be established directly through controlled testing in humans. Hazard identification therefore relies on evidence from experimental and computational sources to infer the behaviour of previously uncharacterised chemicals.
+
+These sources of evidence can be costly to obtain, and their usefulness may depend on both the chemical under consideration and the information already available. Existing chemical testing strategies, such as the defined approaches outlined in OECD Guideline 497~\cite{Guideline_497_defined_approaches}, typically use predefined decision rules in which subsequent testing depends on previously observed test outcomes. This thesis considers a different approach to chemical testing and answers the question: given the chemical information and experimental evidence currently available for a candidate chemical, which NAM should be acquired next, and when is there sufficient evidence to stop testing?
+
+\section{Main contributions}
+
+This thesis makes four main contributions.
+
+\begin{itemize}
+
+    \item \textbf{An adaptive sequential framework for chemical hazard testing.}
+    We formulate chemical hazard testing as a sequential information-acquisition
+    problem, in which both NAM selection and stopping adapt to the candidate chemical
+    and the evidence currently available. This provides an alternative to the predefined
+    testing rules used in OECD defined approaches by allowing the testing pathway to vary across candidates as evidence accumulates~\cite{Guideline_497_defined_approaches}. The framework is not tied to a particular hazard endpoint or form of chemical information, and can incorporate different experimental information sources and
+    candidate-specific chemical representations where suitable historical data are
+    available.
+    
+    \item \textbf{A probabilistic read-across belief model using local chemical context.}
+    Building on recent work in sequential assay planning~\cite{case_guided_assay_planning},
+    we develop a read-across belief model that incorporates chemical information
+    beyond candidate--analogue similarity by using local chemical context.
+    Chemical information is used both to identify plausible analogues and to assess
+    how reliably their NAM responses should transfer to the candidate, reducing the
+    influence of locally atypical responses.
+
+    \item \textbf{Uncertainty-aware prediction and targeted review.}
+    The framework retains a probabilistic belief over the hazard endpoint when testing
+    stops, rather than producing only a binary classification. We use this remaining
+    uncertainty to prioritise chemicals for post-classification review, providing a
+    simple mechanism for directing review effort towards predictions for which the
+    available evidence is least decisive.
+
+    \item \textbf{Myopic and non-myopic sequential acquisition.}
+    We compare a myopic policy that selects NAMs according to their immediate expected
+    information gain with a non-myopic policy that also accounts for the downstream
+    effects of each acquisition on future testing decisions. This allows NAMs to be
+    selected not only for their immediate value, but also for the future acquisition
+    pathways enabled by their possible outcomes.
+
+\end{itemize}
+
+\section{Thesis structure}
+
+The remainder of this thesis is organised as follows.
+\Cref{chap:background} introduces the toxicological and methodological background,
+including skin sensitisation, defined approaches, read-across models, and sequential
+information acquisition. \Cref{chap:methods} develops the probabilistic read-across
+model and the myopic and non-myopic acquisition policies. \Cref{chap:implementation}
+specialises the framework to the skin-sensitisation dataset and describes the
+implementation and model-selection procedure. \Cref{chap:results} evaluates the
+predictive performance, uncertainty behaviour, effect of chemical information, and
+sequential acquisition policies. Finally, \Cref{chap:conclusion} summarises the main
+findings and directions for future work.

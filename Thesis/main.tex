@@ -1,0 +1,219 @@
+\documentclass[12pt]{ociamthesis}
+% Mathematics
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{float}
+
+% Algorithms
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{multirow}
+\usepackage{bigdelim}
+\usepackage{bm}
+
+% TikZ
+\usepackage{tikz}
+\usetikzlibrary{}
+
+\usetikzlibrary{fit,backgrounds}
+
+% Colours
+\usepackage{xcolor}
+
+% Captions
+\usepackage[
+    skip=4pt,
+    font=small,
+    labelfont=bf
+]{caption}
+
+% References
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% Capitalise cleveref reference names
+\crefname{equation}{Equation}{Equations}
+\crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+
+% Automatically suppress equation numbers for unreferenced equations
+\usepackage{autonum}
+%\usepackage[none]{hyphenat}
+
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    shapes.symbols}
+
+\definecolor{myblue}{RGB}{32,82,145}
+\definecolor{mygreen}{RGB}{67,160,71}
+\definecolor{myorange}{RGB}{231,89,43}
+\definecolor{midgrey}{RGB}{155,155,155}
+
+\tikzset{
+chem/.style={
+    circle,
+    draw=midgrey,
+    line width=0.4pt,
+    inner sep=0pt
+},
+wlow/.style={
+    chem,
+    fill=myblue!5,
+    minimum size=2.4mm
+},
+wlowmid/.style={
+    chem,
+    fill=myblue!15,
+    minimum size=3.0mm
+},
+wmid/.style={
+    chem,
+    fill=myblue!30,
+    minimum size=3.8mm
+},
+wmidhigh/.style={
+    chem,
+    fill=myblue!50,
+    minimum size=4.5mm
+},
+analogue/.style={
+    circle,
+    draw=myblue!90!black,
+    fill=myblue,
+    minimum size=5.2mm,
+    inner sep=0pt
+},
+localanchor/.style={
+    circle,
+    draw=myblue!90!black,
+    fill=myblue,
+    minimum size=4.8mm,
+    inner sep=0pt
+},
+agreeS/.style={
+    circle,
+    draw=mygreen!75!black,
+    fill=mygreen,
+    text=white,
+    minimum size=2.3mm,
+    inner sep=0pt
+},
+agreeM/.style={
+    circle,
+    draw=mygreen!75!black,
+    fill=mygreen,
+    text=white,
+    minimum size=3.1mm,
+    inner sep=0pt
+},
+agreeL/.style={
+    circle,
+    draw=mygreen!75!black,
+    fill=mygreen,
+    text=white,
+    minimum size=4.0mm,
+    inner sep=0pt
+},
+disagreeS/.style={
+    circle,
+    draw=myorange!80!black,
+    fill=myorange,
+    text=white,
+    minimum size=2.3mm,
+    inner sep=0pt
+},
+disagreeM/.style={
+    circle,
+    draw=myorange!80!black,
+    fill=myorange,
+    text=white,
+    minimum size=3.1mm,
+    inner sep=0pt
+},
+disagreeL/.style={
+    circle,
+    draw=myorange!80!black,
+    fill=myorange,
+    text=white,
+    minimum size=4.0mm,
+    inner sep=0pt
+},
+neighbourhood/.style={
+    dashed,
+    draw=gray!45,
+    line width=0.35pt
+},
+flow/.style={
+    ->,
+    draw=myblue,
+    line width=0.9pt
+}
+}
+
+
+
+\newcommand{\comebackto}[1]{\textcolor{red}{\textbf{[COME BACK TO: #1]}}}
+
+\title{Adaptive Sequential Testing with Local Chemical Context for Hazard Identification}
+\author{Seán White}
+\college{Christ Church College}
+%\renewcommand{\submittedtext}{Dissertation submitted in partial fulfilment of the requirements for the degree of}
+\degree{M.Sc.\ in Mathematical Modelling and Scientific Computing}
+\degreedate{Trinity Term 2026}
+
+\renewcommand{\baselinestretch}{1.25}
+
+
+
+\begin{document}
+\include{macpap2}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\maketitle
+\include{ackno}
+\include{abst}
+
+\begin{romanpages}
+\tableofcontents
+\listoffigures
+\listoftables
+\end{romanpages}
+
+\include{intro}
+\include{Background}
+\include{Methods}
+\include{Data}
+\include{Implementation}
+\include{Results}
+\include{concl}
+
+\appendix
+\include{appendix0}
+\include{appendix1}
+\include{appendix2}
+
+\addcontentsline{toc}{chapter}{References}
+\renewcommand{\bibname}{References}
+\bibliography{refs}
+\bibliographystyle{plain}
+
+\end{document}

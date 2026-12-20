@@ -1,0 +1,575 @@
+\chapter{Results}
+\label{chap:results}
+
+We first compare the skin-sensitisation defined approaches introduced in~\cref{sec:Defined_Approaches} and illustrated in~\cref{fig:DAs} with the read-across model formulations introduced in~\cref{sec:read-across_belief_update}. The read-across models are embedded within the adaptive sequential testing framework illustrated in~\cref{fig:sequential_decision_making}. Three read-across belief models are considered: a global transfer model with a single transfer parameter $\rho$, a NAM-level transfer model with NAM-specific parameters $\rho_t$, and the proposed
+local transfer model with analogue- and NAM-specific transfer $\rho_{i,t}$. The
+NAM-level model provides a comparison to the local transfer model, testing whether
+gains from local transfer arise simply from increased model flexibility or from the
+ability of the local model to adapt to chemical context.
+
+We then focus on differences within the read-across framework, examining how the belief model affects NAM acquisition, predictive uncertainty and review, and performance under varying levels of prior chemical information. We also compare myopic and non-myopic acquisition policies. Finally, three case studies illustrate the mechanisms underlying the aggregate results. Chemical~108 shows how local transfer can change NAM selection, Chemical~123 how it changes the interpretation of an observed NAM outcome and the resulting toxicity-belief update, and Chemical~33 how myopic and non-myopic policies can assign different value to future acquisition pathways.
+
+Unless otherwise stated, all read-across results use hyperparameters selected as
+described in~\cref{sec:hyperparameters}. Each chemical is treated once as the
+candidate chemical, excluded from the historical analogue library, and predicted
+using only the remaining historical chemicals. All sequential policies are required
+to acquire at least one NAM before stopping. The resulting predictions are then
+pooled across all chemicals to compute the reported performance metrics.
+
+\section{Overall predictive performance}
+\label{sec:overall_performance}
+
+As shown in~\cref{tab:sequential_transfer_summary}, the read-across approaches
+achieve higher predictive accuracy than the two defined approaches while requiring,
+on average, fewer than two NAMs per chemical. The number of NAMs acquired by the
+read-across models is determined separately for each candidate chemical according
+to the information available during testing. In contrast, the testing burden of the
+defined approaches is largely determined by the predefined decision rules
+in~\cref{fig:DAs}. A breakdown of the testing burden across the five approaches is
+provided in~\cref{fig:prop_test_ran} in Appendix~\ref{sec:assay_choice}. The error profiles of the defined approaches and read-across models also differ substantially. The defined approaches are less sensitive, resulting in fewer false positives but considerably more false negatives. In particular, the 2-of-3 strategy produces only five false positives but 35 false negatives, compared with 19--22 false positives and 6--10 false negatives across
+the read-across models.
+
+Among the read-across belief models, the local transfer model achieves the best
+predictive performance, with the highest accuracy ($0.850$) and lowest Brier score
+($0.100$), while the NAM-level model performs worst, with accuracy of $0.808$
+and Brier score of $0.151$. Since the NAM-level and local models have the same
+number of fitted transfer hyperparameters, this suggests that
+the improvement under local transfer is not explained simply by increased model
+flexibility. The local model also acquires the largest number of NAMs on average,
+$1.695$ compared with $1.671$ for the global model and $1.563$ for the NAM-level
+model, suggesting that the additional local chemical context leads the model to
+assign greater value to further testing.
+
+
+\definecolor{groupreadacross}{RGB}{125,55,150}
+\definecolor{groupgrey}{RGB}{130,130,130}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\begin{tabular}{@{}c@{\hspace{0.35em}}lrrrrr@{}}
+\toprule
+& Method & Accuracy & Avg.\ NAMs & FP & FN & Brier \\
+\midrule
+
+{\color{groupreadacross}\boldmath{\ldelim[{3}{0.8em}}}
+& Global
+& 0.832 & 1.671 & 21 & 7 & 0.120 \\
+
+& NAM-level 
+& 0.808 & 1.563 & 22 & 10 & 0.151 \\
+
+& Local 
+& \textbf{0.850} & 1.695 & 19 & \textbf{6} & \textbf{0.100} \\
+
+\addlinespace[0.35em]
+
+{\color{groupgrey}\boldmath{\ldelim[{2}{.7em}}}
+& 2-of-3
+& 0.760 & 2.327 & \textbf{5} & 35 & -- \\
+
+& KE3/1
+& 0.796 & \textbf{1.407} & 12 & 22 & -- \\
+
+\bottomrule
+\end{tabular}
+\caption[Overall predictive performance results]{Read-across models under the chemical prior, compared with two defined approaches. Read-across models use the KL stopping rule with $\gamma=0.85$. Purple and grey brackets denote the read-across and defined-approach groups,
+respectively. The 2-of-3 NAM count is averaged over a random initial pair.
+All other NAM counts are exact. Brier scores are reported only for the
+probabilistic read-across models, as the defined approaches produce deterministic
+classifications. FP and FN denote false positives and false negatives.}
+\label{tab:sequential_transfer_summary}
+\end{table}
+
+
+
+
+The effect of the transfer formulation is also apparent at the level of individual
+chemicals. Across the three read-across models, nine chemicals receive different
+final classifications under at least one formulation, of which the local transfer
+model misclassifies only one. Differences arise earlier in the acquisition process
+as well. 
+\begin{wrapfigure}{r}{0.43\textwidth}
+    \centering
+    \vspace{-0.8em}
+    \includegraphics[width=0.50\textwidth]
+    {Read_Across_Results_rho_it/readacross_global_vs_local_s0_confusion.pdf}
+    \caption[Initial NAM choice under global and local transfer]{Initial NAM selected at $s_0$ under the two models. Percentages show the proportion of chemicals.}
+    \label{fig:global_local_s0}
+    \vspace{-0.5em}
+\end{wrapfigure}
+As shown in~\cref{fig:global_local_s0}, the global and local transfer
+models select different initial NAMs for $29.4\%$ of chemicals, despite using the
+same candidate-specific chemical prior. Local transfer therefore changes not only
+the final toxicity-belief, but also which experimental information is considered
+most valuable to acquire. \Cref{fig:belief_path_appendix} in Appendix~\ref{sec:belief_paths_app} shows the corresponding acquisition and toxicity-belief trajectories for chemicals on which the read-across formulations differ. In~\cref{sec:case_studies}, we examine two of these chemicals in detail to show how local chemical context changes NAM selection and subsequent belief updating.
+
+
+\section{Predictive uncertainty and review}
+
+After comparing the defined approaches with the read-across models, we observe improved predictive accuracy under the read-across framework. A further advantage of the read-across models is that classification is made from a posterior toxicity-belief rather than from a fixed rule applied directly to NAM outcomes. We therefore investigate whether this final toxicity-belief provides useful information beyond the classification itself.
+
+Importantly, stopping within the read-across framework does not necessarily imply that the model is highly certain. A model may stop in an uncertain region even when additional NAMs remain available if their expected information gain is insufficient to justify further testing. The stopping belief therefore provides information that is distinct from the acquisition decision. It can identify predictions for which the remaining NAMs are not expected to be sufficiently informative, while substantial uncertainty about the final toxicity classification nevertheless remains.
+
+We first examine how stopping uncertainty varies across classification outcomes.
+In~\cref{fig:read_across_stopping_uncertainty}, we compare the entropy of the
+toxicity-belief at the point at which each model stops testing. Using the entropy measure in~\cref{eqn:belief_model_toxicity_uncertainty}, predictions are separated into true positives (TP), true negatives (TN), false positives (FP), and false negatives (FN). Across all three read-across formulations, true-positive predictions are
+associated with substantially lower stopping entropy than the other outcome classes.
+The local transfer model shows the clearest separation between correct and incorrect
+predictions, with both false positives and false negatives exhibiting higher mean
+stopping entropy than their corresponding correct classifications.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/readacross_stopping_entropy_cells}
+    \caption[Stopping uncertainty by classification outcome]{
+    Stopping-belief entropy for true positives (TP), true negatives (TN),
+    false positives (FP), and false negatives (FN) under the global,
+    NAM-level, and local transfer models. The $n=$ on each row corresponds to the number of chemicals in that category.}
+    \label{fig:read_across_stopping_uncertainty}
+\end{figure}
+
+To summarise this separation across all correct and incorrect predictions, we report
+the area under the receiver operating characteristic curve (AUC):
+\begin{equation}
+    \mathrm{AUC}
+    =
+    \mathbb{P}\!\left(H_{\mathrm{failure}} > H_{\mathrm{correct}}\right)
+    +
+    \frac{1}{2}
+    \mathbb{P}\!\left(H_{\mathrm{failure}} = H_{\mathrm{correct}}\right).
+\end{equation}
+The AUC therefore gives the probability that an incorrect prediction has greater stopping entropy than a correct prediction. An AUC of \(0.5\) indicates no separation, while an AUC of \(1\) indicates perfect separation. Among the three read-across formulations, the local transfer model achieves the highest AUC,
+indicating that its stopping uncertainty provides the strongest ranking of incorrect relative to correct predictions.
+
+While the AUC summarises the quality of the uncertainty ranking across the complete
+dataset, in practice resource constraints may limit further review to only a fraction
+of predictions. In~\cref{fig:read_across_review_recall}, we therefore consider a
+hypothetical review process in which chemicals are ranked from highest to lowest
+stopping entropy and reviewed in that order. As the review budget increases, we
+record the number of incorrect classifications that remain outside the review set.
+This gives a more operational measure of whether stopping uncertainty can be used
+to prioritise potentially unreliable predictions. The defined approaches do not
+produce an underlying probabilistic toxicity-belief and therefore provide no
+corresponding model-based criterion for prioritising review. The random-selection
+curves provide a reference for review in the absence of such an uncertainty ranking.
+
+The resulting curves show that uncertainty-based prioritisation is effective across the read-across models, but particularly for the local transfer model. When the most uncertain $30\%$ of chemicals are selected for review, only $4$ incorrect predictions remain outside the review set, compared with $9$ for the global model and $14$ for the NAM-level model. Thus, in addition to making fewer errors overall, the local transfer model tends to assign greater uncertainty to the errors it does make, allowing them to
+be prioritised more effectively for further investigation.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/readacross_failures_standing.pdf}
+    \caption[Uncertainty-based review prioritisation]{
+        Uncertainty-based prioritisation of incorrect predictions. Chemicals are
+        ranked from most to least uncertain according to the entropy of each
+        model's stopping belief. The curves show the number of incorrect
+        predictions remaining outside the review set as an increasing fraction
+        of chemicals is selected for further review. The dotted lines show the
+        expectation under random selection, representing the absence of an
+        uncertainty-based prioritisation criterion.}
+    \label{fig:read_across_review_recall}
+\end{figure}
+
+The uncertainty analysis motivates an additional decision layer after the sequential
+acquisition procedure has terminated. We extend the framework in~\cref{fig:sequential_decision_making} by adding stopping uncertainty as a post-classification review step, as illustrated in~\cref{fig:uncertainty_review_framework}. Predictions falling within a chosen high-uncertainty review budget can then be flagged for further investigation, while the remaining predictions are accepted without additional review. The size of this review set can be chosen according to the available resources and the desired level of scrutiny. For flagged chemicals, follow-up should seek an alternative source of evidence rather than simply extending the existing NAM sequence. This could include an endpoint-specific experiment or targeted investigation of the source of uncertainty, such as a poorly supported key event or unreliable local analogue neighbourhood, which the read-across model can help identify.
+
+\begin{figure}[h!]
+    \centering
+    \makebox[\textwidth][c]{%
+        \resizebox{1.03\textwidth}{!}{
+            \input{Ticks_Figures/uncertainty_review.tikz}}}
+    \caption[Uncertainty-based post-classification review]{
+        Extension of the sequential framework in~\cref{fig:sequential_decision_making}
+        using stopping uncertainty. After testing terminates, the entropy of the final
+        toxicity belief is assessed, and the most uncertain predictions can be flagged
+        for further investigation according to the available review budget.}
+    \label{fig:uncertainty_review_framework}
+\end{figure}
+
+\section{Effect of available chemical information}
+\label{sec:chemical_information}
+
+Up to this point, all read-across formulations have used the full endpoint-aware chemical prior defined in~\cref{sec:chemical_prior_formulation}. We now examine how the global, NAM-level, and local read-across models behave as the amount of candidate-specific chemical information is varied. Three settings are considered.
+NAM-only uses no candidate-specific chemical information and therefore assigns uniform initial analogue weights, Fingerprint additionally incorporates molecular fingerprint similarity, and Endpoint further includes the endpoint-specific structural and mechanistic information introduced in~\cref{sec:chemical_prior_formulation}.
+Their predictive performance and testing burden are compared in~\cref{fig:chemical_information_comparison}.
+
+A clear interaction emerges between the amount of chemical information and the read-across formulation. The local transfer model is the only formulation whose Brier score improves monotonically as richer chemical information is introduced. In contrast, the global and NAM-level formulations deteriorate as additional chemical information is added. This suggests that the local model is uniquely able to exploit richer chemical information because its transfer mechanism adapts to the local chemical context. The decline in NAM-level performance further indicates that
+this benefit is not simply a consequence of increased model flexibility, but of how that flexibility is structured within the local transfer model.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{chemical_info_comparison_interaction.pdf}
+    \caption[Effect of available chemical information on model performance]
+    {Effect of available chemical information on predictive performance and
+    testing burden. The panels show the Brier score and average number of NAMs
+    acquired for the Global, NAM-level, and local transfer formulations under
+    NAM-only, Fingerprint, and Endpoint information.}
+    \label{fig:chemical_information_comparison}
+\end{figure}
+
+The same interaction is apparent in the testing burden. The average number of NAMs acquired by the global and NAM-level models changes relatively little across the three information settings. The local transfer model behaves differently. With no candidate-specific chemical information it acquires almost all available NAMs,
+whereas the number of acquisitions decreases substantially as fingerprint and endpoint-specific information are introduced. When little is known about the candidate's relationship to the historical chemicals, the local model has limited information with which to establish the local context needed to assess analogue transferability, and therefore continues to value additional NAM information. Its poor predictive performance in the NAM-only setting should therefore be interpreted alongside this high testing burden, which indicates that the model does not regard
+the available evidence as sufficient. It is plausible that a richer set of available NAMs would provide additional information in this setting, although this is not evaluated here. As the chemical neighbourhood becomes more informative, the model develops a better-defined local context for analogue transfer, allowing transferability to be
+assessed with fewer additional measurements. Although testing burden decreases across all three formulations as richer chemical information is introduced, the reduction is substantially larger for the local transfer model.
+
+Together, these results suggest that richer chemical information is most valuable
+when the transfer model can adapt to local chemical context, supporting improved
+probabilistic predictions and more efficient testing. A supplementary comparison
+of the corresponding uncertainty-based review behaviour is provided in
+Appendix~\ref{sec:chemical_information_review_app}.
+
+
+% The right-hand panel of~\cref{fig:chemical_information_comparison} shows that this
+% benefit also extends to uncertainty-based review. Compared with the NAM-only Global
+% model, the Endpoint local model produces a finer uncertainty ranking and leaves
+% fewer errors outside the review set across most review budgets. Thus, the benefit
+% of richer chemical information is reflected not only in predictive performance but
+% also in the usefulness of the model's uncertainty for subsequent review.
+
+
+
+\section{Myopic vs non-myopic acquisition}
+\label{sec:Myopic_vs_nonmyopic}
+
+Having compared the read-across belief models and the effect of available chemical
+information, we now isolate the role of the sequential planning method. We fix the
+local transfer belief model and compare the myopic and non-myopic acquisition
+policies introduced in~\cref{sec:policy_methods}, with each model evaluated using its corresponding fitted model. This allows us to assess the value of accounting for future acquisition opportunities while holding the underlying read-across model fixed.
+
+The myopic policy values each available NAM according to its expected information
+gain at the next decision step. In contrast, the non-myopic policy accounts for the
+subsequent decisions that may follow each possible NAM outcome, and therefore values
+an acquisition according to its effect on the full remaining decision pathway. As shown in~\cref{tab:myopic_vs_nonmyopic}, incorporating this future value improves
+both predictive accuracy and Brier score, although at the cost of a substantially
+greater testing burden.
+
+\begin{wrapfigure}{r}{0.43\textwidth}
+    \centering
+    \vspace{-0.7em}
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/myopic_vs_nonmyopic_s0_confusion.pdf}
+    \caption[Myopic vs non-myopic NAM acquisition]{Initial NAM selected at $s_0$ under the two policies. Percentages show the proportion of chemicals.}
+    \label{fig:myopic_nonmyopic_s0}
+    \vspace{-0.8em}
+\end{wrapfigure}
+
+The strongest effect of non-myopic planning is on how information is acquired rather than on the final classification. As shown in~\cref{fig:myopic_nonmyopic_s0}, the two policies select different initial NAMs for $56.3\%$ of chemicals. This shift is strongly directional, with the myopic policy selecting NAM3 and the non-myopic policy selecting NAM2 for $47.3\%$ of all chemicals. Despite these substantial differences in acquisition behaviour, the two policies produce different final classifications for only 11 chemicals. Their corresponding acquisition and belief trajectories are shown in Appendix~\ref{sec:belief_paths_app_myopic_vs_nonmyopic},~\cref{fig:app_myopic_nonmyopic_differences}.
+
+These classification differences are concentrated in ambiguous cases where the NAM responses provide conflicting evidence about the final toxicity. By accounting for downstream consequences, the non-myopic policy can favour acquisition pathways that lead to states in which subsequent NAM responses are expected to transfer more reliably under the local model, rather than selecting the NAM with the greatest immediate information gain. This changes the resulting error profile, with the non-myopic policy producing fewer false positives but more false negatives.
+
+The overall gain in predictive accuracy is modest. Of the 11 chemicals classified differently, the myopic policy is correct for five and the non-myopic policy for six, corresponding to a net improvement of one classification. Most of these chemicals have final toxicity-beliefs close to the classification threshold and are therefore uncertain. In a review process, they would be prioritised. In~\cref{sec:chemical33_breakdown}, we examine an individual case to illustrate how the differing valuation of future acquisition pathways leads the two policies to select different NAMs.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\begin{tabular}{@{}c@{\hspace{0.35em}}lrrrrr@{}}
+\toprule
+& Policy & Accuracy & Avg.\ NAMs & FP & FN & Brier \\
+\midrule
+
+& Myopic
+& 0.850 & \textbf{1.695} & 19 & \textbf{6} & 0.100 \\
+
+& Non-myopic
+& \textbf{0.856} & 2.180 & \textbf{15} & 9 & \textbf{0.094} \\
+
+\bottomrule
+\end{tabular}
+\caption[Comparing myopic and non-myopic planning performance]{Comparison of myopic and non-myopic acquisition policies for the local transfer read-across model. The myopic policy uses the KL stopping rule at $\gamma=0.85$, while the Bellman policy uses an entropy reward with the same KL threshold, interpreted as an acquisition cost, as described in~\cref{sec:policy_methods}. FP and FN denote false positives and false negatives.}
+\label{tab:myopic_vs_nonmyopic}
+\end{table}
+
+
+\section{Case studies}
+\label{sec:case_studies}
+
+The aggregate results show that sequential testing behaviour depends on two distinct components of the framework: the local chemical context used to determine how analogue evidence should transfer to the candidate and the acquisition policy used to choose subsequent NAMs. Through the local transfer formulation, chemical context
+alters how evidence from individual analogues is interpreted, and can therefore change both how each NAM is valued and the resulting toxicity-belief update. The acquisition policy instead determines how these possible future belief states are valued when deciding which NAM to acquire next. We now examine these two effects at the level of individual candidate chemicals. The three case studies follow the progression
+\[
+\overbrace{
+\begin{array}{c@{\qquad\qquad}c}
+\text{Chemical 108} & \text{Chemical 123} \\
+\downarrow & \downarrow \\
+{\scriptstyle \text{NAM selection}} &
+{\scriptstyle \text{belief updating}}
+\end{array}
+}^{\text{Local chemical context}}
+\qquad
+\Longrightarrow
+\qquad
+\overbrace{
+\begin{array}{c}
+\text{Chemical 33} \\
+\downarrow \\
+{\scriptstyle \text{sequential planning}}
+\end{array}
+}^{\text{Acquisition policy}}
+\]
+
+\subsection{Effect of local chemical context}
+\label{sec:local_transfer_cases}
+
+We first examine two candidate chemicals that illustrate how local chemical context influences the sequential model through the local transfer formulation. Chemical~108 shows how local context can alter the NAM selected for acquisition, while Chemical~123 shows how it can alter the belief update after a NAM outcome is observed. Their sequential toxicity-belief trajectories are shown in~\cref{fig:read_across_belief_paths}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/readacross_belief_paths_chemicals_108_123.pdf}
+    \caption[Sequential toxicity-belief trajectories for Chemicals 108 and 123]
+    {Sequential toxicity-belief trajectories for Chemicals~108 and~123 under the
+    Global, NAM-level, and local read-across transfer formulations. Marker
+    shape indicates the NAM acquired, while open and filled markers denote
+    observed NAM outcomes of $0$ and $1$, respectively. The grey region denotes
+    the classification region corresponding to the observed toxicity label
+    $z^\ast=0$. The highlighted regions identify the $s_0\rightarrow s_1$
+    transition for Chemical~108 and the $s_2\rightarrow s_3$ transition for
+    Chemical~123 examined below.}
+    \label{fig:read_across_belief_paths}
+\end{figure}
+
+\subsubsection{NAM acquisition: chemical 108}
+\label{sec:chemical_108_breakdown}
+
+We first examine the highlighted $s_0\rightarrow s_1$ transition in panel~A
+of~\cref{fig:read_across_belief_paths}. At $s_0$, the three transfer formulations select different NAMs. The global model selects NAM2, the NAM-level model selects NAM1, and the local model selects NAM3. We focus on why introducing the local transfer model changes the preferred acquisition to NAM3.
+
+To understand why the acquisition decision changes, particularly between the global and local transfer models, we focus on the most influential analogue, chemical~180. At the initial state, chemical~180 receives the largest
+analogue weight under all three transfer formulations, with $w_{180}^{(0)}>0.25$, so its historical NAM responses have a substantial influence on the prospective belief updates used to rank the available NAMs. Chemical~180 has toxicity label $z_{180}=1$ and NAM profile
+\begin{equation}
+    (y_{180,1},y_{180,2},y_{180,3})=(0,1,0).
+\end{equation}
+Thus, two of its three NAM outcomes disagree with its final toxicity classification. This makes Chemical~180 an important case for examining how strongly its individual NAM responses should be allowed to transfer to the
+candidate.
+
+In~\cref{fig:analogue_concordance_NAM_choice}, we isolate the effect of local transfer by changing only the transfer strengths assigned to Chemical~180. In the left column, \(\rho_{180,t}\) is held constant across NAMs, corresponding to a global-transfer assumption for this analogue. In the right column, \(\rho_{180,t}\) varies across NAMs according to the local-transfer model. This change substantially alters the expected information gain assigned to each NAM and, consequently, the NAM selected for acquisition.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/readacross_chemical_108_belief_eig_2x2_constant_vs_local_180.pdf}
+    \caption[Effect of local transfer on NAM acquisition for Chemical 108]
+    {Prospective toxicity-beliefs and expected information gain at $s_0$ for
+    Chemical~108. The left column replaces only analogue~180's local transfer strengths by the constant value $\rho_0$, while all other fitted quantities are held fixed. The right column uses the fitted
+    local transfer strengths. Annotations above the markers show the predictive outcome probabilities $\mathbb{P}(Y_t^\ast=y)$, with marker colour distinguishing $y\in\{0,1\}$.}
+    \label{fig:analogue_concordance_NAM_choice}
+\end{figure}
+
+Under constant transfer, NAM1 is selected, whereas under local transfer NAM3 is
+preferred. The difference is particularly clear for NAM1. Chemical~180 has
+\(y_{180,1}=0\) despite having toxicity label \(z_{180}=1\). Under strong positive
+transfer, observing the same negative NAM1 outcome for Chemical~108 increases
+support for Chemical~180 and therefore increases the toxicity-belief. The
+large information gain assigned to NAM1 is therefore partly driven by a NAM response
+that is discordant with the toxicity outcome of this highly weighted analogue.
+
+The local-transfer formulation instead accounts for how well each of
+Chemical~180's NAM responses is conserved within its chemical neighbourhood. For
+the three NAMs,
+\[
+    a_{180,1}=0.36,\qquad
+    a_{180,2}=0.67,\qquad
+    a_{180,3}=0.47,
+\]
+which corresponds to the transfer strengths
+\[
+    \rho_{180,1}=-5.68,\qquad
+    \rho_{180,2}=7.64,\qquad
+    \rho_{180,3}=-1.14.
+\]
+Thus, although Chemical~180 remains a highly plausible analogue, its individual
+NAM responses are assigned very different transfer strengths. This substantially changes the acquisition ranking. For NAM1, the low local concordance leads to \(\rho_{180,1}=-5.68\), bringing the two prospective toxicity
+beliefs closer together and reducing its expected information gain from \(0.0204\) to \(0.0011\). For NAM3, \(\rho_{180,3}=-1.14\) reduces the influence of Chemical~180, allowing the remaining analogue hypotheses to contribute more strongly and increasing its expected information gain to approximately \(0.0148\). NAM3 therefore becomes the preferred acquisition under local transfer.
+
+Hence, changing only the transfer behaviour of the dominant analogue changes
+the selected NAM,
+\[
+    \rho_{180,t}=\rho_0
+    \quad\Longrightarrow\quad
+    \text{NAM1 selected},
+    \qquad
+    \rho_{180,t}=\rho_{180,t}^{\mathrm{local}}
+    \quad\Longrightarrow\quad
+    \text{NAM3 selected}.
+\]
+This illustrates the distinction between analogue plausibility and NAM
+transferability. A highly plausible analogue need not have equally transferable
+responses across all NAMs. By avoiding an acquisition dominated by a locally
+discordant analogue, the local model follows a different testing pathway and
+ultimately reaches the correct non-toxic classification, unlike the Global and
+NAM-level models. Having examined how local transfer changes NAM selection, we
+next consider how it changes the belief update after a NAM outcome is observed.
+
+\subsubsection{Toxicity-belief update: chemical 123}
+\label{sec:chemical_123_breakdown}
+
+We next examine the highlighted \(s_2\rightarrow s_3\) transition for Chemical~123 in panel~B of~\cref{fig:read_across_belief_paths}. At \(s_2\), NAM2 is the only remaining NAM and the model chooses to acquire it. The observed outcome, \(Y_2^\ast=0\), moves the toxicity-belief below the classification threshold,
+producing the correct non-toxic classification. We now examine how the transfer formulation produces this update through analogue-specific reweighting.
+
+The read-across belief changes by reweighting the historical analogue hypotheses, but the form of this reweighting depends on the transfer model. Under global transfer, an analogue's likelihood is determined only by its
+historical NAM outcome, so analogues sharing the same $y_{i,t}$ receive the same relative update. Local transfer removes this restriction by allowing the likelihood update to depend on the transferability of each individual
+analogue--NAM pair. In~\cref{fig:belief_analogue_detail}, we visualise this update for the ten most influential analogues.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]
+    {Read_Across_Results_rho_it/readacross_analogue_weights_chemical_123.pdf}
+    \caption[Analogue-level decomposition of the Chemical 123 belief update]
+    {Analogue-level decomposition of the NAM2$=0$ update for Chemical~123 at
+    $s_2$. The left panel shows the analogue-specific transfer strength
+    $\rho_{i,2}$, the middle panel the likelihood assigned to the observed
+    outcome, and the right panel the analogue weights before and after the
+    update. The highlighted rows identify analogues that illustrate how local
+    transfer changes the resulting belief update.}
+    \label{fig:belief_analogue_detail}
+\end{figure}
+
+Chemical~171 provides a clear example of the difference between the two transfer formulations. Its historical NAM2 outcome matches the candidate observation, $y_{171,2}=0$. Under global transfer, this match would assign
+Chemical~171 a high likelihood and therefore increase its analogue weight. The local model instead recognises that this NAM2 response is poorly conserved within Chemical~171's neighbourhood, with $a_{171,2}=0.23$. It is consequently
+assigned negative transfer and a low likelihood for the observed outcome, causing its analogue weight to decrease. This is particularly important here because Chemical~171's NAM2 response is discordant with its toxicity class,
+so reducing its weight moves the candidate belief in the correct direction. 
+
+The same mechanism contributes to the correct non-toxic update elsewhere in the analogue population. Non-toxic analogues such as Chemicals~121, 95, and~173 have NAM2$=0$ responses that transfer more reliably, so their weights increase after observing \(Y_2^\ast=0\). Conversely, Chemical~85 is toxic and has a reliably transferable NAM2$=1$ response, so the observed NAM2$=0$ outcome reduces its weight.
+
+The net effect is to redistribute analogue probability mass towards non-toxic analogues that reliably support the observed NAM2 response and away from analogues that do not. This moves $\mathbb{P}(Z^\ast=1\mid s_3)$ below the
+classification threshold. The key distinction is that global transfer determines an analogue's
+update from its historical NAM outcome alone, whereas local transfer allows both
+the magnitude and direction of that update to vary between analogues according to
+their local transferability. The same observed NAM outcome can therefore produce substantially different
+toxicity-belief updates depending on the transferability of the analogues that currently carry most of the probability mass.
+
+\subsection{Myopic vs non-myopic acquisition}
+\label{sec:myopic_nonmyopic_cases}
+
+We next examine how the acquisition policy affects the sequential testing pathway while holding the underlying belief model fixed to the local transfer read-across model. Chemical~33 provides a case in which the myopic and non-myopic policies assign different values to the available NAMs at the initial state, leading to different
+acquisition sequences. The resulting toxicity-belief trajectories are shown in~\cref{fig:chemical_33_belief_path}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.75\linewidth]
+    {Read_Across_Results_rho_it/myopic_vs_nonmyopic_belief_path_chemical_33.pdf}
+    \caption[Myopic and non-myopic belief trajectories for Chemical 33]
+    {Sequential toxicity-belief trajectories for Chemical~33 under the myopic
+    and non-myopic acquisition policies. Marker shape indicates the NAM
+    acquired, while open and filled markers denote observed NAM outcomes of
+    $0$ and $1$, respectively.}
+    \label{fig:chemical_33_belief_path}
+\end{figure}
+
+\subsubsection{Sequential planning: chemical 33}
+\label{sec:chemical33_breakdown}
+
+To understand the different acquisition choices, we first examine the analogues supporting the candidate belief at \(s_0\) and how the available NAMs are expected to reweight them. For Chemical~33, Chemical~111 is the most highly weighted analogue and supports a non-toxic outcome, while much of the remaining analogue weight lies on toxic chemicals. As shown in~\cref{tab:chem33_weight_updates}, the dominant analogues have similar NAM profiles. NAM1 provides almost no separation, NAM3 distinguishes only a small subset, while NAM2 separates Chemicals~111 and~29
+from many of the other highly weighted analogues.
+
+Under the myopic policy, NAM2 has the largest immediate expected information gain, since its possible outcomes can substantially reweight the competing analogue weights and shift the toxicity-belief, as shown
+in~\cref{fig:chemical_33_myopic_vs_non_myopic}. The realised outcome \(Y_2^\ast=0\) occurs on the lower-probability branch, \(\mathbb{P}(Y_2^\ast=0\mid s_0)=0.20\), and produces a particularly large shift in the analogue distribution. Chemical~111 has the same historical NAM outcome and consequently gains substantial weight,
+from \(w_{111}^{(0)}=0.27\) to \(w_{111}^{(1)}=0.69\), as shown in~\cref{tab:chem33_weight_updates}. However, this does not occur because NAM2 provides strong direct support for Chemical~111. For this analogue,
+\(\rho_{111,2}\approx0\), so its NAM2 likelihood is approximately uniform across the two possible candidate outcomes. Instead, Chemical~111 gains posterior weight because several highly weighted competing analogues have large positive NAM2 transfer strengths and are strongly contradicted by the observed outcome. Their
+combined weight therefore falls from approximately \(0.53\) to \(0.03\).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Read_Across_Results_rho_it/myopic_vs_nonmyopic_realised_sequence_vs_s0_chemical_33.pdf}
+    \caption[Myopic and non-myopic acquisition values for Chemical 33]
+    {Comparison of myopic and non-myopic acquisition for Chemical~33.
+    The left column follows the realised myopic trajectory through the successive
+    states visited during testing, showing the prospective toxicity-beliefs and
+    expected information gain at each decision point. The right column instead
+    focuses only on the initial state \(s_0\). The upper-right panel shows the value
+    \(V(s_1^{(t,y)})\) of each possible successor state reached by acquiring NAM \(t\)
+    and observing outcome \(y\), while the lower-right panel shows the corresponding
+    non-myopic acquisition value, \(R(s_0,t)+\sum_{y\in\{0,1\}}\mathbb{P}(Y_t^\ast=y\mid s_0)
+    V(s_1^{(t,y)})\), used to select the initial NAM. Open and filled markers denote
+    prospective NAM outcomes of \(0\) and \(1\), respectively, while stars indicate
+    realised outcomes.}
+    \label{fig:chemical_33_myopic_vs_non_myopic}
+\end{figure}
+
+This concentration of analogue support does not resolve the toxicity decision. Chemical~111 is non-toxic despite the majority of its observed NAMs indicating toxicity. As the posterior becomes concentrated around this discordant analogue, outcomes of the remaining NAMs can still substantially reweight the analogue distribution and
+shift the toxicity-belief. As illustrated in~\cref{fig:chemical_33_myopic_vs_non_myopic}, the myopic policy therefore continues to find sufficient one-step information value to acquire NAM3 and subsequently
+NAM1. Even when the most likely outcome produces only a modest update, a low-probability alternative may still induce a sufficiently large belief change for another acquisition to appear worthwhile.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccrrcc@{}}
+\toprule
+& & &
+\multicolumn{2}{c}{NAM2$=0$ first} &
+\multicolumn{2}{c}{NAM3$=1$ first} \\
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+Analogue / group
+& $z_i$
+& $\mathbf{Y}_i$
+& $\rho_{i,2}$
+& $w^{(0)}\!\rightarrow w^{(1)}$
+& $\rho_{i,3}$
+& $w^{(0)}\!\rightarrow w^{(1)}$ \\
+\midrule
+111
+& 0
+& $(1,0,1)$
+& $\approx 0$
+& $0.27 \rightarrow 0.69$
+& $13.29$
+& $0.24 \rightarrow 0.25$
+\\
+
+29
+& 1
+& $(1,0,0)$
+& $\approx 0$
+& $0.08 \rightarrow 0.20$
+& $-7.12$
+& $0.07 \rightarrow 0.07$
+\\
+
+Competitors ($n=8$)
+& 1
+& $(1,1,1)$
+& $6.13$--$11.98$
+& $0.53 \rightarrow 0.03$
+& $6.90$--$13.67$
+& $0.47 \rightarrow 0.49$
+\\
+\bottomrule
+\end{tabular}
+
+\caption[Analogues to candidate chemical~33]{
+First-step reweighting of the principal analogue groups surrounding
+chemical~33 under the realised myopic and non-myopic trajectories.
+Here $\mathbf{Y}_i=(Y_{i,1},Y_{i,2},Y_{i,3})$.
+The competitor group contains chemicals~137, 110, 86, 79, 40, 134,
+80, and~72, all with NAM profile $(1,1,1)$.
+The myopic NAM2 observation strongly suppresses this group and
+concentrates support on chemicals~111 and~29, whereas the non-myopic
+NAM3 observation produces only modest reweighting. NAM2 weights correspond to the myopic policy and NAM3 to non-myopic.}
+\label{tab:chem33_weight_updates}
+\end{table}
+
+The non-myopic policy accounts for this downstream behaviour when valuing the initial acquisition. Although NAM2 has the largest immediate expected information gain, its possible successor states generally require further testing before a terminal decision is reached. The values \(V(s_1)\) therefore incorporate the cost of these subsequent acquisitions, reducing the overall acquisition value of NAM2 at \(s_0\), as shown in~\cref{fig:chemical_33_myopic_vs_non_myopic}. In contrast, NAM3 has a dominant predicted outcome that leads directly to a successor state in which stopping is optimal. The Bellman policy can therefore favour an
+acquisition with smaller immediate information gain when its likely outcomes lead to higher-value successor states and a more efficient resolution of the sequential decision problem.
+
+Hence, changing the sequential planning method can alter both the NAM selected
+and the resulting testing pathway,
+\begin{equation}
+    \text{myopic}
+    \quad\Longrightarrow\quad
+    \text{NAM2 selected},
+    \qquad
+    \text{non-myopic}
+    \quad\Longrightarrow\quad
+    \text{NAM3 selected}.
+\end{equation}
+This illustrates the distinction between immediate information gain and the
+longer-term value of an acquisition. A NAM may produce a large one-step change in
+the toxicity-belief while leading to successor states that require further testing.
+By accounting for these downstream decisions, the non-myopic policy can instead
+favour an acquisition with smaller immediate information gain but more favourable
+future states. For Chemical~33, this changes the acquisition pathway and ultimately
+the toxicity classification, with the non-myopic policy reaching the correct toxic
+classification while the myopic policy does not.

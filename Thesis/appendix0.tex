@@ -1,0 +1,306 @@
+\chapter{Policy Details}
+\label{app:info_gain_KL_divergence}
+
+\section{Expected information gain and KL divergence}
+
+Here we show the equivalence between expected information gain expressed as an
+expected reduction in entropy and as an expected Kullback--Leibler divergence.
+
+Starting from the entropy formulation,
+\begin{align}
+\operatorname{EIG}_{Z}(t)
+&=
+H(Z)
+-
+\sum_y
+\mathbb{P}(Y_t=y\mid t)\,
+H(Z\mid Y_t=y,t),
+\\
+&=
+-\sum_z
+\mathbb{P}(Z=z)\log\mathbb{P}(Z=z)
+\nonumber\\
+&\quad+
+\sum_y
+\mathbb{P}(Y_t=y\mid t)
+\sum_z
+\mathbb{P}(Z=z\mid Y_t=y,t)
+\log\mathbb{P}(Z=z\mid Y_t=y,t).
+\end{align}
+By the law of total probability,
+\begin{equation}
+\mathbb{P}(Z=z)
+=
+\sum_y
+\mathbb{P}(Y_t=y\mid t)\,
+\mathbb{P}(Z=z\mid Y_t=y,t).
+\end{equation}
+Hence,
+\begin{align}
+H(Z)
+=
+-\sum_y
+\mathbb{P}(Y_t=y\mid t)
+\sum_z
+\mathbb{P}(Z=z\mid Y_t=y,t)
+\log\mathbb{P}(Z=z).
+\end{align}
+Substituting this expression into the expected information gain and collecting
+terms gives
+\begin{align}
+\operatorname{EIG}_{Z}(t)
+&=
+\sum_y
+\mathbb{P}(Y_t=y\mid t)
+\sum_z
+\mathbb{P}(Z=z\mid Y_t=y,t)
+\log
+\left(
+\frac{
+\mathbb{P}(Z=z\mid Y_t=y,t)
+}{
+\mathbb{P}(Z=z)
+}
+\right),
+\\
+&=
+\sum_y
+\mathbb{P}(Y_t=y\mid t)\,
+D_{\mathrm{KL}}
+\left(
+\mathbb{P}(Z\mid Y_t=y,t)
+\,\middle\|\,
+\mathbb{P}(Z)
+\right).
+\end{align}
+Therefore,
+\begin{equation}
+\operatorname{EIG}_{Z}(t)
+=
+\mathbb{E}_{Y_t\sim\mathbb{P}(Y_t\mid t)}
+\left[
+D_{\mathrm{KL}}
+\left(
+\mathbb{P}(Z\mid Y_t,t)
+\,\middle\|\,
+\mathbb{P}(Z)
+\right)
+\right].
+\end{equation}
+Thus, expected information gain may equivalently be interpreted as the expected
+KL divergence between the posterior and current beliefs about $Z$.
+
+
+\section{One-step equivalence of the myopic and non-myopic policies}
+\label{sec:one_step_equivalence}
+
+Consider a state \(s_k\) from which at most one further NAM can be acquired, thus replicating the myopic case. We will now show that both the myopic and non-myopic policies are equivalent in this scenario. The non-myopic policy is
+\begin{equation}
+\pi^\ast(s_k)
+=
+\begin{cases}
+\mathrm{Stop},
+&
+\displaystyle
+\max_{t\in\mathcal{U}_k} Q(s_k,t)
+<
+Q(s_k,\mathrm{Stop}),
+\\[8pt]
+\displaystyle
+\arg\max_{t\in\mathcal{U}_k} Q(s_k,t),
+&
+\displaystyle
+\max_{t\in\mathcal{U}_k} Q(s_k,t)
+\geq
+Q(s_k,\mathrm{Stop}).
+\end{cases}
+\end{equation}
+
+The value of stopping is
+\begin{equation}
+Q(s_k,\mathrm{Stop})
+=
+-H(Z^\ast\mid s_k).
+\end{equation}
+For an acquisition action \(t\in\mathcal{U}_k\), the value of acquiring a further NAM is
+\begin{equation}
+Q(s_k,t)
+=
+-c(s_k)
+-
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+H(Z^\ast\mid Y_t^\ast=y,t,s_k).
+\end{equation}
+From the definition of expected information gain,
+\begin{equation}
+\operatorname{EIG}(t\mid s_k)
+=
+H(Z^\ast\mid s_k)
+-
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_t^\ast=y\mid s_k,t)
+H(Z^\ast\mid Y_t^\ast=y,t,s_k),
+\end{equation}
+and therefore
+\begin{equation}
+Q(s_k,t)
+=
+-H(Z^\ast\mid s_k)
++
+\operatorname{EIG}(t\mid s_k)
+-
+c(s_k).
+\end{equation}
+
+The policy continues testing when
+\begin{equation}
+\max_{t\in\mathcal{U}_k} Q(s_k,t)
+\geq
+Q(s_k,\mathrm{Stop}).
+\end{equation}
+Let
+\[
+t^\ast
+=
+\arg\max_{t\in\mathcal{U}_k}
+\operatorname{EIG}(t\mid s_k).
+\]
+Substituting the action and stopping values gives
+\begin{equation}
+-H(Z^\ast\mid s_k)
++
+\operatorname{EIG}(t^\ast\mid s_k)
+-
+c(s_k)
+\geq
+-H(Z^\ast\mid s_k),
+\end{equation}
+and hence we acquire a further NAM when
+\begin{equation}
+\operatorname{EIG}(t^\ast\mid s_k)
+\geq
+c(s_k).
+\end{equation}
+Since
+\begin{equation}
+c(s_k)
+=
+D_{\mathrm{KL}}
+\left(
+\mathbb{P}_{\gamma}(Z^\ast\mid s_k)
+\,\middle\|\,
+\mathbb{P}(Z^\ast\mid s_k)
+\right),
+\end{equation}
+this is exactly the stopping rule used by the myopic policy. Therefore, with only one acquisition step remaining, the non-myopic policy is equivalent to the myopic policy.
+
+\section{Exact backward induction: non-myopic policy}
+\label{sec:app_bellman}
+This section gives the full backward-induction procedure used to solve the
+non-myopic policy described in~\cref{sec:bellman_implementation}.
+
+For \(m=3\), the tree contains
+\begin{equation}    
+    N_0=1,\qquad
+    N_1=6,\qquad
+    N_2=24,\qquad
+    N_3=48,
+\end{equation}
+giving \(79\) states in total.
+
+For an acquisition action \(a\in\mathcal{U}_k\), the action value is
+\begin{equation}
+\label{eqn:bellman_action_value_appendix}
+    Q(s_k,a)
+    =
+    R(s_k,a)
+    +
+    \sum_{y\in\{0,1\}}
+    \mathbb{P}(Y_a^\ast=y\mid s_k,a)
+    V(s_{k+1}^{(a,y)}),
+\end{equation}
+while for the stopping action,
+\begin{equation}
+    Q(s_k,\mathrm{Stop})
+    =
+    R(s_k,\mathrm{Stop}).
+\end{equation}
+The state value is
+\begin{equation}
+\label{eqn:bellman_value_appendix}
+    V(s_k)
+    =
+    \max_{a\in\mathcal{A}(s_k)}
+    Q(s_k,a).
+\end{equation}
+
+Backward induction begins at depth \(k=3\). There are
+\[
+    3!\,2^3=48
+\]
+terminal states, corresponding to six possible acquisition orders and eight
+possible complete NAM-outcome sequences. Since no NAMs remain,
+\[
+    \mathcal{A}(s_3)=\{\mathrm{Stop}\},
+\]
+and therefore
+\begin{equation}
+\label{eqn:terminal_bellman_appendix}
+    V(s_3)
+    =
+    R(s_3,\mathrm{Stop}).
+\end{equation}
+
+At depth \(k=2\), there are
+\[
+    \frac{3!}{(3-2)!}\,2^2=24
+\]
+states. Only one NAM \(t\) remains at each state, so
+\[
+    \mathcal{A}(s_2)
+    =
+    \{\mathrm{Stop},t\}.
+\]
+The continuation value of acquiring \(t\) is
+\begin{equation}
+\label{eqn:k2_bellman_appendix}
+    Q(s_2,t)
+    =
+    R(s_2,t)
+    +
+    \mathbb{P}(Y_t^\ast=0\mid s_2,t)
+    V(s_3^{(t,0)})
+    +
+    \mathbb{P}(Y_t^\ast=1\mid s_2,t)
+    V(s_3^{(t,1)}),
+\end{equation}
+where both $s_3$ state values have already been calculated. Hence
+\begin{equation}
+    V(s_2)
+    =
+    \max
+    \left\{
+        Q(s_2,\mathrm{Stop}),
+        Q(s_2,t)
+    \right\}.
+\end{equation}
+
+At depth \(k=1\), the same procedure is repeated. Each state has two remaining
+NAMs together with the stopping action, and the value of each acquisition is
+calculated using the already-computed values of its depth-two successor states.
+Backward induction then proceeds to the initial state \(s_0\), where all three
+NAMs are available. The stopping action is excluded at \(s_0\), since at least one
+NAM must be acquired, consistent with the minimum testing constraint used for the myopic policy.
+
+At each state, the optimal action is therefore
+\begin{equation}
+    \pi^\ast(s_k)
+    =
+    \arg\max_{a\in\mathcal{A}(s_k)}
+    Q(s_k,a).
+\end{equation}
+The resulting policy specifies the NAM to acquire, or whether to stop, for every
+possible state. Starting from \(s_0\), the selected NAM is acquired, its realised
+outcome determines the successor state, and the corresponding stored action is
+then followed until the policy selects \(\mathrm{Stop}\).
