@@ -25,7 +25,7 @@ All read-across metrics are **pooled out-of-fold** under nested leave-one-out CV
 |---|---|---:|---:|---:|---:|---:|---:|
 | Read-across | Global ($\rho$) | 0.832 | 1.671 | 21 | 7 | 0.120 | 0.391 |
 | Read-across | NAM-level ($\rho_t$) | 0.808 | 1.563 | 22 | 10 | 0.151 | 0.671 |
-| Read-across | **Local ($\rho_{i,t}^{(k)}$, $n_{\mathrm{eff}}$-scaled)** | **0.850** | 1.695 | 19 | **6** | **0.100** | **0.327** |
+| Read-across | **Local** ($\rho_{i,t}^{(k)}$, $n_{\mathrm{eff}}$-scaled) | **0.850** | 1.695 | 19 | **6** | **0.100** | **0.327** |
 | OECD defined | 2-of-3 rule | 0.760 | 2.327 | **5** | 35 | — | — |
 | OECD defined | KE3/1 rule | 0.796 | **1.407** | 12 | 22 | — | — |
 
@@ -47,32 +47,42 @@ All read-across metrics are **pooled out-of-fold** under nested leave-one-out CV
 
 ### 1. Probabilistic Read-Across Belief Model
 
-Let $H \in \{1,\dots,N\}$ be a latent historical analogue with descriptor vector $\mathbf{b}_i$, observed assay profile $\mathbf{y}_i \in \{0,1\}^{|\mathcal{T}|}$, and binary hazard label $z_i \in \{0,1\}$. Given a candidate $\mathbf{b}^\ast$ and a non-negative chemical compatibility kernel $\mathcal{K}_{\mathrm{chem}}$ (combining Tanimoto fingerprint distance with structural-alert and mechanistic indicators), the prior analogue distribution is
+Let $H \in \lbrace 1,\dots,N \rbrace$ be a latent historical analogue with descriptor vector $\mathbf{b}_i$, observed assay profile $\mathbf{y}_i \in \lbrace 0,1 \rbrace^{\lvert\mathcal{T}\rvert}$, and binary hazard label $z_i \in \lbrace 0,1 \rbrace$. Given a candidate $\mathbf{b}^\ast$ and a non-negative chemical compatibility kernel $\mathcal{K}_{\mathrm{chem}}$ (combining Tanimoto fingerprint distance with structural-alert and mechanistic indicators), the prior analogue distribution is
 
-$$w_i^{(0)} = \mathbb{P}(H = i \mid s_0) = \frac{\mathcal{K}_{\mathrm{chem}}(\mathbf{b}^\ast, \mathbf{b}_i)}{\sum_{j=1}^{N} \mathcal{K}_{\mathrm{chem}}(\mathbf{b}^\ast, \mathbf{b}_j)}, \qquad p_0 = \mathbb{P}(Z^\ast = 1 \mid s_0) = \sum_{i=1}^{N} w_i^{(0)} z_i.$$
+$$
+w_i^{(0)} = \mathbb{P}(H = i \mid s_0) = \frac{\mathcal{K}_{\mathrm{chem}}(\mathbf{b}^\ast, \mathbf{b}_i)}{\sum_{j=1}^{N} \mathcal{K}_{\mathrm{chem}}(\mathbf{b}^\ast, \mathbf{b}_j)}, \qquad p_0 = \mathbb{P}(Z^\ast = 1 \mid s_0) = \sum_{i=1}^{N} w_i^{(0)} z_i.
+$$
 
-When assay $t \in \mathcal{U}_k$ is observed with outcome $y_t^\ast \in \{0,1\}$, analogue weights update via Bayes' rule using a Bernoulli transfer likelihood parameterised by transfer strength $\rho$:
+When assay $t \in \mathcal{U}_k$ is observed with outcome $y_t^\ast \in \lbrace 0,1 \rbrace$, analogue weights update via Bayes' rule using a Bernoulli transfer likelihood parameterised by transfer strength $\rho$:
 
-$$\mathbb{P}(Y_t^\ast = y \mid H = i, t, s_k) = \frac{\exp\!\left(-\frac{\rho}{2}(y - y_{i,t})^2\right)}{\sum_{\bar{y} \in \{0,1\}} \exp\!\left(-\frac{\rho}{2}(\bar{y} - y_{i,t})^2\right)}.$$
+$$
+\mathbb{P}(Y_t^\ast = y \mid H = i, t, s_k) = \frac{\exp\!\left(-\frac{\rho}{2}(y - y_{i,t})^2\right)}{\sum_{\bar{y} \in \lbrace 0,1 \rbrace} \exp\!\left(-\frac{\rho}{2}(\bar{y} - y_{i,t})^2\right)}.
+$$
 
 ### 2. Local Chemical Context & Support-Scaled Transfer ($\rho_{i,t}^{(k)}$)
 
 Rather than sharing a global $\rho$ across all analogues, each analogue $i$ defines a local neighbourhood $\boldsymbol{\kappa}_i^{(k)}$ over $j \neq i$, seeded from $\mathcal{K}_{\mathrm{chem}}(\mathbf{b}_i, \mathbf{b}_j)$ and sharpened on the *selected* assays (independent of the candidate's realised outcome):
 
-$$\kappa_{i,j}^{(k+1)} \propto \kappa_{i,j}^{(k)} \exp\!\left(-\lambda_P (y_{i,t} - y_{j,t})^2\right).$$
+$$
+\kappa_{i,j}^{(k+1)} \propto \kappa_{i,j}^{(k)} \exp\!\left(-\lambda_P (y_{i,t} - y_{j,t})^2\right).
+$$
 
 For each unobserved assay $t$, weighted local concordance, effective-sample-size support ($\tau = 5$), and activity-cliff tolerance $g_\eta(x) = x$ for $x \ge 0$ and $\eta x$ for $x < 0$ combine to yield:
 
-$$a_{i,t}^{(k)} = \sum_{j \neq i} \kappa_{i,j}^{(k)} \mathbf{1}\{y_{j,t} = y_{i,t}\}, \qquad \nu_i^{(k)} = \frac{n_{\mathrm{eff},i}^{(k)} - 1}{n_{\mathrm{eff},i}^{(k)} - 1 + \tau}, \qquad n_{\mathrm{eff},i}^{(k)} = \frac{1}{\sum_{j \neq i} \bigl(\kappa_{i,j}^{(k)}\bigr)^2},$$
+$$
+a_{i,t}^{(k)} = \sum_{j \neq i} \kappa_{i,j}^{(k)} \mathbf{1}\lbrace y_{j,t} = y_{i,t} \rbrace, \qquad \nu_i^{(k)} = \frac{n_{\mathrm{eff},i}^{(k)} - 1}{n_{\mathrm{eff},i}^{(k)} - 1 + \tau}, \qquad n_{\mathrm{eff},i}^{(k)} = \frac{1}{\sum_{j \neq i} \bigl(\kappa_{i,j}^{(k)}\bigr)^2},
+$$
 
-$$\rho_{i,t}^{(k)} = \rho_0 \, \nu_i^{(k)} \, g_\eta\!\bigl(2 a_{i,t}^{(k)} - 1\bigr).$$
+$$
+\rho_{i,t}^{(k)} = \rho_0 \, \nu_i^{(k)} \, g_\eta\!\bigl(2 a_{i,t}^{(k)} - 1\bigr).
+$$
 
 This down-weights locally atypical ("activity-cliff") assay responses without discarding the underlying analogue as a plausible chemical neighbour.
 
 ### 3. Adaptive Acquisition: Myopic EIG vs. Exact Bellman DP
 
-- **Myopic policy:** Selects $t^\ast = \arg\max_{t \in \mathcal{U}_k} \mathrm{EIG}(t \mid s_k)$ where $\mathrm{EIG}$ is expected Bernoulli KL divergence between posterior and prior toxicity belief, stopping when $\max_t \mathrm{EIG}(t \mid s_k) < D_{\mathrm{KL}}(\mathrm{Bern}(q_\gamma) \,\|\, \mathrm{Bern}(p_k))$ with $q_\gamma = \theta + \gamma(p_k - \theta)$ ($\gamma = 0.85, \theta = 0.5$).
-- **Non-myopic policy:** Solves the exact finite-horizon Bellman recursion over the remaining assay subsets with terminal reward $R(s_k, \mathrm{Stop}) = -H(Z^\ast \mid s_k)$ and state-dependent acquisition cost $R(s_k, t) = -D_{\mathrm{KL}}(\mathrm{Bern}(q_\gamma) \,\|\, \mathrm{Bern}(p_k))$. Truncating the recursion at depth 1 recovers the myopic KL stopping rule exactly.
+- **Myopic policy:** Selects $t^\ast = \arg\max_{t \in \mathcal{U}_k} \mathrm{EIG}(t \mid s_k)$ where $\mathrm{EIG}$ is expected Bernoulli KL divergence between posterior and prior toxicity belief, stopping when $\max_t \mathrm{EIG}(t \mid s_k) < D_{\mathrm{KL}}(\mathrm{Bern}(q_\gamma) \,\Vert\, \mathrm{Bern}(p_k))$ with $q_\gamma = \theta + \gamma(p_k - \theta)$ ($\gamma = 0.85, \theta = 0.5$).
+- **Non-myopic policy:** Solves the exact finite-horizon Bellman recursion over the remaining assay subsets with terminal reward $R(s_k, \mathrm{Stop}) = -H(Z^\ast \mid s_k)$ and state-dependent acquisition cost $R(s_k, t) = -D_{\mathrm{KL}}(\mathrm{Bern}(q_\gamma) \,\Vert\, \mathrm{Bern}(p_k))$. Truncating the recursion at depth 1 recovers the myopic KL stopping rule exactly.
 
 ### 4. Nested Leave-One-Out Evaluation
 
@@ -86,29 +96,29 @@ For each outer fold ($K = 167$), hyperparameters are tuned strictly on the remai
 
 ![Toy local transfer diagram](assets/toy_local_transfer.png)
 
-*Synthetic illustration (`notebooks/toy_example.ipynb`): analogues $i_1$ and $i_2$ are equally plausible neighbours of candidate $\ast$, yet local neighbourhoods reveal opposite concordance on NAM A (activity cliff, down-weighted) versus NAM B (consistent, retained). The global and local models therefore select different first assays.*
+> Synthetic illustration (`notebooks/toy_example.ipynb`): analogues $i_1$ and $i_2$ are equally plausible neighbours of candidate $\ast$, yet local neighbourhoods reveal opposite concordance on NAM A (activity cliff, down-weighted) versus NAM B (consistent, retained). The global and local models therefore select different first assays.
 
 ### Interaction Between Chemical Information and Model Structure
 
 ![Chemical information ladder interaction](assets/chemical_info_interaction.png)
 
-*Effect of progressively adding candidate-specific chemical information (NAM-only → Fingerprint → Endpoint) under nested LOO CV. The local transfer model is the **only** formulation whose Brier score improves monotonically (`0.122 → 0.111 → 0.100`) while sharply reducing testing burden (`2.99 → 2.14 → 1.70` assays).*
+> Effect of progressively adding candidate-specific chemical information (NAM-only → Fingerprint → Endpoint) under nested LOO CV. The local transfer model is the **only** formulation whose Brier score improves monotonically (`0.122 → 0.111 → 0.100`) while sharply reducing testing burden (`2.99 → 2.14 → 1.70` assays).
 
 ### Uncertainty-Based Selective Review
 
 ![Uncertainty review curve](assets/uncertainty_review.png)
 
-*Ranking predictions by stopping-belief entropy $H(\mathrm{Bern}(p_k))$ for post-classification review. Flagging the **30% most uncertain predictions** under the local model leaves only **4 errors** outside the review set (vs. 9 for Global and 14 for NAM-level).*
+> Ranking predictions by stopping-belief entropy $H(\mathrm{Bern}(p_k))$ for post-classification review. Flagging the **30% most uncertain predictions** under the local model leaves only **4 errors** outside the review set (vs. 9 for Global and 14 for NAM-level).
 
 ![Stopping entropy distribution](assets/stopping_entropy.png)
 
-*Stopping-belief entropy by outcome class (TP, TN, FP, FN) and Mann-Whitney AUC measuring error separation. Local transfer achieves the strongest separation (**AUC = 0.845**) vs. Global (`0.793`) and NAM-level (`0.662`).*
+> Stopping-belief entropy by outcome class (TP, TN, FP, FN) and Mann-Whitney AUC measuring error separation. Local transfer achieves the strongest separation (**AUC = 0.845**) vs. Global (`0.793`) and NAM-level (`0.662`).
 
 ### Myopic vs. Non-Myopic Look-Ahead on an Ambiguous Case
 
 ![Myopic vs Bellman comparison on Chemical 33](assets/myopic_vs_bellman.png)
 
-*Case study comparing one-step EIG (left) against exact Bellman look-ahead $V(s_1^{(t,y)})$ and action values (right) for an ambiguous chemical. Although NAM2 maximizes immediate EIG, its successor states still require further testing; exact DP prefers NAM3 because its likely outcome leads directly to a high-value stopping state.*
+> Case study comparing one-step EIG (left) against exact Bellman look-ahead $V(s_1^{(t,y)})$ and action values (right) for an ambiguous chemical. Although NAM2 maximizes immediate EIG, its successor states still require further testing; exact DP prefers NAM3 because its likely outcome leads directly to a high-value stopping state.
 
 ---
 
