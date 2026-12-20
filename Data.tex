@@ -1,0 +1,497 @@
+\chapter{Problem Formulation}
+\label{chap:implementation}
+
+This chapter specialises the general framework of the previous chapter to the
+skin-sensitisation problem considered in this thesis. We first describe the
+historical chemical data and the molecular information available for constructing
+analogue relationships. We then specify the chemical-similarity kernel used to
+construct the read-across prior, describe the procedure used to select
+hyperparameters, and finally outline the exact solution method of the non-myopic Bellman
+recursion.
+
+
+\section{Data and problem setup}
+\label{sec:data_problem}
+
+The analysis uses \(N=167\) historical chemicals with complete outcomes for all
+three NAMs and the binary skin-sensitisation endpoint. The three NAMs correspond
+to DPRA, KeratinoSens, and h-CLAT, introduced in~\cref{sec:Skin_Sensitisation}.
+For notational simplicity, these are referred to throughout the analysis as NAM1,
+NAM2, and NAM3, respectively. We also use the terms \emph{skin sensitiser} and
+\emph{toxic} interchangeably, so that a chemical classified as a skin sensitiser is
+treated as toxic.
+
+Each chemical is represented by a 729-bit ToxPrint molecular fingerprint,
+\begin{equation}
+    \mathbf{f}_i\in\{0,1\}^{729},
+\end{equation}
+constructed from predefined structural chemotypes~\cite{chemical_fingerprint}.
+The fingerprint provides a compact representation of molecular structure rather than
+a unique identifier, so distinct chemicals may share the same encoded features.
+Each chemical also has three binary NAM outcomes and a binary toxicity label. The
+dataset structure is illustrated in~\cref{tab:historical_data}.
+
+In addition to the molecular fingerprints, chemicals may be associated with
+endpoint-specific structural alerts describing mechanisms relevant to skin
+sensitisation. Each alert is identified by an alert number and may be associated
+with a hapten, pre-hapten, or pro-hapten mechanism, corresponding to different
+routes by which a chemical becomes reactive. Due to the limited data available,
+these reactive routes are not distinguished in the implementation and are instead
+pooled when defining mechanistic similarity. These annotations provide an
+endpoint-specific source of similarity which complements the more general
+structural information contained in the molecular fingerprint.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\label{tab:historical_data}
+\begin{tabular}{c c c c c c}
+\hline
+Unique Chemical ID & Fingerprint & NAM 1 & NAM 2 & NAM 3 & Toxicity \\
+\hline
+1   & $\mathbf{f}_1\in\{0,1\}^{729}$   & 1 & 0 & 1 & 0 \\
+2   & $\mathbf{f}_2\in\{0,1\}^{729}$   & 0 & 1 & 1 & 1 \\
+3   & $\mathbf{f}_3\in\{0,1\}^{729}$   & 1 & 1 & 0 & 0 \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+166 & $\mathbf{f}_{166}\in\{0,1\}^{729}$ & 0 & 1 & 0 & 1 \\
+167 & $\mathbf{f}_{167}\in\{0,1\}^{729}$ & 1 & 0 & 0 & 0 \\
+\hline
+\end{tabular}
+\caption[Structure of the historical chemical dataset]{Structure of the historical chemical dataset.}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\label{tab:historical_alert_summary}
+\begin{tabular}{c c c c c}
+\hline
+Unique chemical ID & Alert number & Hapten & pre-hapten & pro-hapten \\
+\hline
+104, 130, 162, 171, 192 & 405 & Acylation & -- & -- \\
+60 & 406 & -- & -- & free radical generator \\
+69, 167 & 407 & Acylation & -- & -- \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+74 & 878 & Miscellaneous & -- & -- \\
+20, 44, 82, 195 & 891 & Schiff base & -- & -- \\
+15, 25 & 950 & -- & -- & SN2 \\
+\hline
+\end{tabular}
+\caption[Summary of the historical alert annotations]{Summary of the historical alert annotations.}
+\end{table}
+
+
+\section{Chemically informed prior}
+\label{sec:chemical_prior_formulation}
+
+The chemically informed prior in~\cref{sec:Chemical_Prior_methods} requires a
+measure of similarity between the candidate and each historical chemical. In this
+application, chemical information comprises a molecular fingerprint, a
+structural-alert label, and a set of mechanistic classes introduced in~\cref{sec:data_problem}. We combine these sources through the chemical-similarity kernel \(\mathcal{K}_{\mathrm{chem}}\), with the
+notation used throughout this section summarised in~\cref{tab:notation_chemicals}.
+Using the molecular fingerprints, we first measure structural similarity with the
+Tanimoto coefficient~\cite{chemical_fingerprint_similarity},
+\begin{equation}
+\begin{gathered}
+    T(\mathbf{f}_i,\mathbf{f}^{\ast})
+    =
+    \frac{
+        \mathbf{f}_i^\top\mathbf{f}^{\ast}
+    }{
+        \|\mathbf{f}_i\|_1
+        +
+        \|\mathbf{f}^{\ast}\|_1
+        -
+        \mathbf{f}_i^\top\mathbf{f}^{\ast}
+    }
+    \in[0,1],
+    \qquad
+    d_i
+    =
+    1-T(\mathbf{f}_i,\mathbf{f}^{\ast})
+    \in[0,1].
+\end{gathered}
+\label{eqn:tanimoto_similarity}
+\end{equation}
+where \(d_i\) denotes the corresponding fingerprint distance between historical
+chemical \(i\) and the candidate.
+
+In addition, each chemical may have a unique structural-alert label
+\(\ell_i\in\mathcal{L}\cup\{\varnothing\}\) and belong to one or more mechanistic
+classes \(\mathcal{M}_i\subseteq\mathcal{M}\). We encode these as
+\begin{equation}
+    \mathbf{a}_i\in\{0,1\}^{|\mathcal{L}|},
+    \qquad
+    \mathbf{m}_i\in\{0,1\}^{|\mathcal{M}|},
+\end{equation}
+where \(\mathbf{a}_i\) encodes the structural-alert label and
+\(\mathbf{m}_i\) encodes membership in the mechanistic classes. We collect these sources of chemical information into the descriptor vectors
+\begin{equation}
+\label{eqn:chemical_descriptor_vector}
+    \mathbf{b}_i
+    =
+    \bigl(\mathbf{f}_i,\mathbf{a}_i,\mathbf{m}_i\bigr),
+    \qquad
+    \mathbf{b}^{\ast}
+    =
+    \bigl(\mathbf{f}^{\ast},\mathbf{a}^{\ast},\mathbf{m}^{\ast}\bigr),
+\end{equation}
+where the superscript \({}^\ast\) denotes the corresponding quantities for the
+candidate chemical. 
+
+For the candidate chemical, define
+\begin{equation}
+    c(\mathbf{a}^{\ast})
+    =
+    \sum_{j=1}^{N}
+    \mathbf{a}_j^\top\mathbf{a}^{\ast},
+\end{equation}
+which counts the number of historical chemicals sharing its structural alert.
+We combine the structural-alert and mechanistic information through
+\begin{equation}
+\label{eqn:mechanistic_similarity}
+\phi(\mathbf{b}_i,\mathbf{b}^{\ast})
+=
+(\mathbf{a}_i^\top \mathbf{a}^{\ast})
+\mathbf{1}\{c(\mathbf{a}^{\ast})>n\}
++
+\alpha
+(1-\mathbf{a}_i^\top \mathbf{a}^{\ast})
+\mathbf{1}\{\mathbf{m}_i^\top\mathbf{m}^{\ast}>0\},
+\end{equation}
+where \(0<\alpha<1\) and \(n\) denotes the minimum number of historical
+chemicals required for a structural alert to be treated as sufficiently supported.
+In this work, \(n\) is fixed based on the representation of structural alerts in the
+historical dataset. The first term assigns a full similarity contribution to
+chemicals sharing a sufficiently well-supported structural alert with the
+candidate, while the second assigns the weaker contribution \(\alpha\) when the
+chemicals instead share at least one broader mechanistic class.
+
+Combining fingerprint and endpoint-specific similarity gives the chemical kernel defined in~\cref{eqn:K_chem_method}
+\begin{equation}
+\label{eqn:implemented_chemical_kernel}
+    \mathcal{K}_{\mathrm{chem}}
+    (\mathbf{b}^{\ast},\mathbf{b}_i)
+    =
+    \exp\!\left(
+        -\lambda_F d_i
+        +
+        \lambda_C
+        \phi(\mathbf{b}_i,\mathbf{b}^{\ast})
+    \right).
+\end{equation}
+The initial analogue weights are therefore defined as in~\cref{eqn:general_chem_prior_weights}
+\begin{equation}
+\label{eqn:implemented_chemical_prior}
+    w_i^{(0)}
+    =
+    \frac{
+        \mathcal{K}_{\mathrm{chem}}
+        (\mathbf{b}^{\ast},\mathbf{b}_i)
+    }{
+        \sum_{j=1}^{N}
+        \mathcal{K}_{\mathrm{chem}}
+        (\mathbf{b}^{\ast},\mathbf{b}_j)
+    }.
+\end{equation}
+Thus, historical chemicals receive greater initial analogue plausibility when
+they are structurally similar to the candidate and, where available, share
+skin-sensitisation-specific alert or mechanistic information.
+
+
+\begin{table}[H]
+\footnotesize
+\centering
+\begin{tabular}{
+    p{0.1\textwidth}
+    p{0.1\textwidth}
+    p{0.75\textwidth}
+}
+\hline
+\textbf{Historical} &
+\textbf{Candidate} &
+\textbf{Definition and domain} \\
+\hline
+
+\(\mathcal{L}\)
+&
+---
+&
+Set of observed structural-alert labels, e.g.\ \(405,406,407,\ldots\) \\
+
+\(\ell_i\)
+&
+\(\ell^\ast\)
+&
+Structural-alert label assigned to the chemical,
+\(\ell_i,\ell^\ast\in\mathcal{L}\cup\{\varnothing\}\) \\
+
+\(\mathbf{a}_i\)
+&
+\(\mathbf{a}^\ast\)
+&
+Binary encoding of the structural-alert label,
+\(\mathbf{a}_i,\mathbf{a}^\ast\in\{0,1\}^{|\mathcal{L}|}\) \\
+
+\(\mathcal{M}\)
+&
+---
+&
+Set of mechanistic classes, e.g.\ Acylation, Schiff base, SN2, \(\ldots\) \\
+
+\(\mathcal{M}_i\)
+&
+\(\mathcal{M}^\ast\)
+&
+Mechanistic classes assigned to the chemical,
+\(\mathcal{M}_i,\mathcal{M}^\ast\subseteq\mathcal{M}\) \\
+
+\(\mathbf{m}_i\)
+&
+\(\mathbf{m}^\ast\)
+&
+Binary encoding of mechanistic-class membership,
+\(\mathbf{m}_i,\mathbf{m}^\ast\in\{0,1\}^{|\mathcal{M}|}\) \\
+
+\(\mathbf{f}_i\)
+&
+\(\mathbf{f}^\ast\)
+&
+ToxPrint molecular fingerprint,
+\(\mathbf{f}_i,\mathbf{f}^\ast\in\{0,1\}^{729}\) \\
+
+\(\mathbf{b}_i\)
+&
+\(\mathbf{b}^{\ast}\)
+&
+Chemical descriptor formed from
+\(\mathbf{f}, \mathbf{a}, \mathbf{m},
+\text{ with } \mathbf{b}_i,\mathbf{b}^\ast
+\in\{0,1\}^{729+|\mathcal{L}|+|\mathcal{M}|}\) \\
+
+\hline
+\end{tabular}
+\caption[Notation for historical and candidate chemical information]{Notation for historical and candidate chemical information.}
+\label{tab:notation_chemicals}
+\end{table}
+
+
+\section{Hyperparameter selection}
+\label{sec:hyperparameters}
+
+Model hyperparameters are selected by exhaustive search over predefined parameter
+grids using the leave-one-out Brier score. For a probabilistic toxicity prediction
+\(p_i\) and observed binary toxicity outcome \(z_i\in\{0,1\}\), the Brier score is
+\begin{equation}
+\label{eqn:brier_score}
+    \mathrm{BS}(p_i,z_i)
+    =
+    (p_i-z_i)^2.
+\end{equation}
+Lower values therefore correspond to probabilistic predictions closer to the
+observed toxicity outcome.
+
+For each candidate chemical \(i\), that chemical is first excluded from the
+historical dataset used for hyperparameter selection. Within the remaining
+\(N-1\) chemicals, each chemical \(j\neq i\) is left out in turn and the complete
+sequential procedure is run using the other chemicals as the analogue library,
+producing a stopping belief \(p_j^{(-i)}(\boldsymbol{\theta})\). The selected
+hyperparameter setting for candidate \(i\) is
+\begin{equation}
+\label{eqn:grid_selection}
+    \hat{\boldsymbol{\theta}}_{-i}
+    =
+    \arg\min_{\boldsymbol{\theta}\in\Theta_{\mathrm{grid}}}
+    \frac{1}{N-1}
+    \sum_{j\neq i}
+    \mathrm{BS}\!\left(
+        p_j^{(-i)}(\boldsymbol{\theta}),z_j
+    \right).
+\end{equation}
+Thus, the hyperparameters used to predict chemical \(i\) are selected without
+using that chemical, and each inner prediction is itself generated with the
+corresponding chemical excluded from the analogue library.
+
+The model variants differ in the hyperparameters collected in \(\boldsymbol{\theta}\). The global-transfer model uses \(\rho\), the NAM-specific model uses \((\rho_1,\rho_2,\rho_3)\), and the local transfer model uses \((\rho_0,\eta,\lambda_P)\). The local model also includes the fixed neighbourhood-support parameter \(\tau\), chosen according to dataset size rather than optimised. All chemically informed models additionally use \((\lambda_F,\lambda_C,\alpha)\) together with the structural-alert support threshold \(n\), which is fixed from the historical data rather than optimised. The corresponding optimisation grids
+\(\Theta_{\mathrm{grid}}\) are reported in Appendix~\ref{sec:hyperparams_app}.
+
+
+\section{Solving the Bellman recursion}
+\label{sec:bellman_implementation}
+
+The non-myopic policy in~\cref{sec:nonmyopic_methods} can be solved exactly by
+backward induction because only three binary NAMs are available. For each
+candidate chemical, we construct the complete policy tree from its initial state
+\(s_0\). Under the analogue-specific transfer model, the belief may depend on the
+order in which NAMs are acquired, so the state retains the ordered acquisition
+history.
+
+With the \(m = 3\) binary NAMs considered here, the number of states at depth \(k\) is
+\begin{equation}
+\label{eqn:number_states_depth}
+    N_k
+    =
+    \frac{m!}{(m-k)!}\,2^k,
+    \qquad
+    N_{\mathrm{tree}}
+    =
+    \sum_{k=0}^{3}N_k
+    =
+    1+6+24+48
+    =
+    79,
+\end{equation}
+where \(m!/(m-k)!\) is the number of ordered sequences of \(k\) distinct NAMs
+and \(2^k\) is the number of possible corresponding outcome sequences.
+
+At each non-terminal state, the optimal policy action
+\(\pi^\ast(s_k)\) is the action attaining the maximum in the Bellman recursion
+of~\cref{eqn:bellman_general}. Equivalently,
+\begin{equation}
+\label{eqn:bellman_policy}
+\pi^\ast(s_k)
+=
+\arg\max_{a\in\mathcal{A}(s_k)}
+\begin{cases}
+R(s_k,\mathrm{Stop}),
+& a=\mathrm{Stop},
+\\[4pt]
+R(s_k,a)
++
+\displaystyle
+\sum_{y\in\{0,1\}}
+\mathbb{P}(Y_a^\ast=y\mid s_k)
+V\!\left(s_{k+1}^{(a,y)}\right),
+& a\in\mathcal{U}_k.
+\end{cases}
+\end{equation}
+
+The complete policy tree is constructed by backward induction from the states
+reachable from \(s_0\) under all possible NAM acquisitions and binary outcomes.
+The procedure begins at the terminal states \(s_3\), where all NAMs have been
+acquired and
+\[
+    V(s_3)=R(s_3,\mathrm{Stop}).
+\]
+These terminal values are then substituted into the Bellman recursion to evaluate
+the states at \(s_2\), with the procedure repeated for \(s_1\) and finally
+\(s_0\). Once \(V(s_0)\) has been evaluated, the complete \(79\)-node tree has
+been solved. Every reachable state has an associated value, and every
+non-terminal state has a corresponding optimal look-ahead action
+\(\pi^\ast(s_k)\). For a candidate chemical, testing then follows the stored
+policy along the single path determined by its realised NAM outcomes. Further
+details of the backward-induction procedure are provided in
+Appendix~\ref{sec:app_bellman}, with a simplified policy tree shown in
+\cref{fig:bellman_policy_tree}.
+
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[
+    >=Latex,
+    state/.style={
+        rectangle,
+        rounded corners,
+        draw,
+        align=center,
+        minimum width=3.8cm,
+        minimum height=1.0cm
+    },
+    terminal/.style={
+        rectangle,
+        rounded corners,
+        draw,
+        align=center,
+        minimum width=3.8cm,
+        minimum height=0.9cm
+    },
+    branch/.style={
+        ->,
+        thick
+    }
+]
+
+% Depth 0
+\node[state] (s0) at (0,0) {
+    \(s_0\)\\
+    \(\pi^\ast(s_0)=t_1^\ast\)
+};
+
+% Depth 1
+\node[state] (s1left) at (-4,-3.2) {
+    \(s_1^{(t_1^\ast,0)}\)\\
+    \(\pi^\ast(s_1^{(t_1^\ast,0)})=t_2^\ast\)
+};
+
+\node[state] (s1right) at (4,-3.2) {
+    \(s_1^{(t_1^\ast,1)}\)\\
+    \(\pi^\ast(s_1^{(t_1^\ast,1)})=\mathrm{Stop}\)
+};
+
+% Depth 2
+\node[state] (s2stop) at (-6.5,-6.6) {
+    \(s_2^{(t_1^\ast,0),(t_2^\ast,0)}\)\\
+    \(\pi^\ast(s_2^{(t_1^\ast,0),(t_2^\ast,0)})=\mathrm{Stop}\)
+};
+
+\node[state] (s2continue) at (-2,-6.6) {
+    \(s_2^{(t_1^\ast,0),(t_2^\ast,1)}\)\\
+    \(\pi^\ast(s_2^{(t_1^\ast,0),(t_2^\ast,1)})=t_3^\ast\)
+};
+
+% Depth 3
+\node[terminal] (s3left) at (-4.2,-10.0) {
+    \(s_3^{(t_1^\ast,0),(t_2^\ast,1),(t_3^\ast,0)}\)\\
+    Stop
+};
+
+\node[terminal] (s3right) at (0.2,-10.0) {
+    \(s_3^{(t_1^\ast,0),(t_2^\ast,1),(t_3^\ast,1)}\)\\
+    Stop
+};
+
+% First acquisition
+\draw[branch]
+    (s0.south) --
+    node[pos=0.48, above left, xshift=-2mm]
+    {\(Y_{t_1^\ast}^{\ast}=0\)}
+    (s1left.north);
+
+\draw[branch]
+    (s0.south) --
+    node[pos=0.48, above right, xshift=2mm]
+    {\(Y_{t_1^\ast}^{\ast}=1\)}
+    (s1right.north);
+
+% Second acquisition
+\draw[branch]
+    (s1left.south) --
+    node[pos=0.48, left, xshift=-2mm]
+    {\(Y_{t_2^\ast}^{\ast}=0\)}
+    (s2stop.north);
+
+\draw[branch]
+    (s1left.south) --
+    node[pos=0.48, right, xshift=2mm]
+    {\(Y_{t_2^\ast}^{\ast}=1\)}
+    (s2continue.north);
+
+% Third acquisition
+\draw[branch]
+    (s2continue.south) --
+    node[pos=0.48, left, xshift=-2mm]
+    {\(Y_{t_3^\ast}^{\ast}=0\)}
+    (s3left.north);
+
+\draw[branch]
+    (s2continue.south) --
+    node[pos=0.48, right, xshift=2mm]
+    {\(Y_{t_3^\ast}^{\ast}=1\)}
+    (s3right.north);
+
+\end{tikzpicture}
+
+\caption[Non-myopic sample policy]{Schematic illustration of the non-myopic policy tree. Backward induction assigns an optimal action \(\pi^\ast(s_k)\) to each non-terminal state. Only a subset of the complete \(79\)-node tree is shown for clarity.}
+\label{fig:bellman_policy_tree}
+\end{figure}

@@ -1,0 +1,185 @@
+% \section{The Chemical Prior}
+% \label{sec:chemical_prior_formulation}
+% Similarity measures for molecules, motivating Tanimoto~\cite{chemical_fingerprint_similarity}
+ 
+% Let
+% \[
+% \mathcal{L}
+% =
+% \{\lambda_1,\ldots,\lambda_{d_a}\},
+% \qquad
+% d_a=|\mathcal{L}|,
+% \]
+% denote the set of structural-alert labels, and let
+% \[
+% \mathcal{M}
+% =
+% \{\mu_1,\ldots,\mu_{d_m}\},
+% \qquad
+% d_m=|\mathcal{M}|,
+% \]
+% denote the set of mechanistic classes.
+
+% For historical chemical \(i\), let
+% \[
+% \ell_i\in\mathcal{L}\cup\{\varnothing\}
+% \]
+% denote its structural-alert label. We encode this label by
+% \[
+% (\mathbf{a}_i)_r
+% =
+% \mathbf{1}\{\ell_i=\lambda_r\},
+% \qquad
+% r=1,\ldots,d_a,
+% \]
+% where \(\mathbf{a}_i=\mathbf{0}\) if
+% \(\ell_i=\varnothing\).
+
+% Similarly, let
+% \[
+% \mathcal{M}_i\subseteq\mathcal{M}
+% \]
+% denote the set of mechanistic classes assigned to chemical \(i\). Its
+% multi-hot encoding is
+% \[
+% (\mathbf{m}_i)_q
+% =
+% \mathbf{1}\{\mu_q\in\mathcal{M}_i\},
+% \qquad
+% q=1,\ldots,d_m.
+% \]
+
+% Together with the molecular fingerprint
+% \[
+% \mathbf{x}_i\in\{0,1\}^{d_x},
+% \]
+% these quantities form the chemical descriptor vector
+% \[
+% \mathbf{b}_i
+% =
+% \begin{pmatrix}
+% \mathbf{x}_i\\
+% \mathbf{a}_i\\
+% \mathbf{m}_i
+% \end{pmatrix}
+% =
+% \left(
+% \mathbf{x}_i^\top,
+% \mathbf{a}_i^\top,
+% \mathbf{m}_i^\top
+% \right)^\top
+% \in\{0,1\}^{d_b},
+% \qquad
+% d_b=d_x+d_a+d_m.
+% \]
+
+% The corresponding candidate quantities are denoted by
+% \[
+% \ell^\ast,\quad
+% \mathcal{M}^\ast,\quad
+% \mathbf{a}^\ast,\quad
+% \mathbf{m}^\ast,\quad
+% \mathbf{x}^\ast,\quad
+% \mathbf{b}^\ast.
+% \]
+
+
+
+
+
+% \begin{table}[H]
+% \footnotesize
+% \centering
+% \begin{tabular}{
+%     p{0.15\textwidth}
+%     p{0.15\textwidth}
+%     p{0.43\textwidth}
+%     p{0.21\textwidth}
+% }
+% \hline
+% \textbf{Historical} &
+% \textbf{Candidate} &
+% \textbf{Definition} &
+% \textbf{Domain} \\
+% \hline
+
+% \(\mathcal{L}\)
+% &
+% ---
+% &
+% Set of structural-alert labels
+% &
+% \(\mathcal{L}
+% =\{\lambda_1,\ldots,\lambda_{d_a}\}\) \\
+
+% \(\ell_i\)
+% &
+% \(\ell^\ast\)
+% &
+% Structural-alert label
+% &
+% \(\mathcal{L}\cup\{\varnothing\}\) \\
+
+% \(\mathbf{a}_i\)
+% &
+% \(\mathbf{a}^\ast\)
+% &
+% Binary encoding of the structural-alert label
+% &
+% \(\mathcal{A} = \{0,1\}^{d_a}\) \\
+
+% \(\mathcal{M}\)
+% &
+% ---
+% &
+% Set of possible mechanistic classes
+% &
+% \(\mathcal{M}
+% =\{\mu_1,\ldots,\mu_{d_m}\}\) \\
+
+% \(\mathcal{M}_i\)
+% &
+% \(\mathcal{M}^\ast\)
+% &
+% Mechanistic classes assigned to the chemical
+% &
+% \(\mathcal{M}_i , \mathcal{M}^{\ast} \subset \mathcal{M}\) \\
+
+% \(\mathbf{m}_i\)
+% &
+% \(\mathbf{m}^\ast\)
+% &
+% Multi-hot encoding of the mechanistic classes
+% &
+% \(\{0,1\}^{d_m}\) \\
+
+% \(\mathbf{x}_i\)
+% &
+% \(\mathbf{x}^\ast\)
+% &
+% Molecular fingerprint
+% &
+% \(\{0,1\}^{d_x}\) \\
+
+% \(\mathbf{b}_i\)
+% &
+% \(\mathbf{b}^{\ast}\)
+% &
+% Chemical descriptor vector,
+% \(\mathbf{b}
+% =(\mathbf{x}^{\top},\mathbf{a}^{\top},\mathbf{m}^{\top})^{\top}\)
+% &
+% \(\{0,1\}^{d_x+d_a+d_m}\) \\
+% \hline
+% \end{tabular}
+% \caption{Notation for historical and candidate chemicals.}
+% \label{tab:notation_chemicals}
+% \end{table}
+
+
+
+% \section{Choosing Hyper-paramters}
+% \label{sec:hyperparameters}
+% \begin{itemize}
+%     \item Detail LOO
+% \end{itemize}

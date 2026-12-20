@@ -1,0 +1,264 @@
+\chapter{Detailed Calculations for the Synthetic Example}
+\label{app:synthetic_example_details}
+
+This appendix provides the detailed calculations underlying the synthetic
+example in \cref{sec:Toy_example}. The parameter values are chosen to
+make the effect of local transfer transparent. In particular,
+$\lambda_F=11$ produces the simple $3{:}1$ contrast in initial analogue
+plausibility used in the example.
+
+The historical chemical outcomes are given in
+\cref{tab:synthetic_analogues}, with initial analogue weights
+\begin{equation}
+    \mathbf{w}^{(0)}
+    =
+    (0.375,\;0.375,\;0.125,\;0.125).
+\end{equation}
+The corresponding initial toxicity belief is
+\begin{equation}
+    p_0
+    =
+    (\mathbf{w}^{(0)})^\top\mathbf{z}
+    =
+    0.5.
+\end{equation}
+
+
+% =========================================================
+\section{Global transfer}
+\label{app:synthetic_global}
+% =========================================================
+
+Under the global transfer model, the same transfer strength $\rho=4$ is
+used for every analogue and NAM. The analogue-specific predictive
+probabilities for each candidate NAM outcome are
+\begin{align}
+    \mathbb{P}(Y_A^\ast=1\mid H=i,s_0)
+    &=
+    (0.881,\;0.119,\;0.119,\;0.881),\\
+    \mathbb{P}(Y_B^\ast=1\mid H=i,s_0)
+    &=
+    (0.881,\;0.119,\;0.881,\;0.119).
+\end{align}
+
+Marginalising these probabilities over the initial analogue distribution
+gives
+\begin{align}
+    \mathbb{P}(Y_A^\ast=1\mid s_0)
+    &=
+    \sum_{i=1}^{4}
+    w_i^{(0)}
+    \mathbb{P}(Y_A^\ast=1\mid H=i,s_0)
+    =0.5,\\
+    \mathbb{P}(Y_B^\ast=1\mid s_0)
+    &=
+    \sum_{i=1}^{4}
+    w_i^{(0)}
+    \mathbb{P}(Y_B^\ast=1\mid H=i,s_0)
+    =0.5.
+\end{align}
+Hence, each possible outcome has predictive probability $0.5$ for each NAM.
+
+For each prospective outcome, Bayes' rule gives the updated analogue
+plausibilities
+\begin{align}
+    \mathbf{w}^{(1),A,1}
+    &=
+    (0.66,\;0.09,\;0.03,\;0.22),
+    &
+    \mathbf{w}^{(1),A,0}
+    &=
+    (0.09,\;0.66,\;0.22,\;0.03),
+    \\
+    \mathbf{w}^{(1),B,1}
+    &=
+    (0.66,\;0.09,\;0.22,\;0.03),
+    &
+    \mathbf{w}^{(1),B,0}
+    &=
+    (0.09,\;0.66,\;0.03,\;0.22).
+\end{align}
+
+Since chemicals 1 and 4 have toxicity label $z_i=1$, the corresponding
+prospective toxicity beliefs are
+\begin{align}
+    \mathbb{P}(Z^\ast=1\mid Y_A^\ast=1,s_0)
+    &=
+    0.66+0.22
+    =0.88,
+    &
+    \mathbb{P}(Z^\ast=1\mid Y_A^\ast=0,s_0)
+    &=
+    0.09+0.03
+    =0.12,
+    \\
+    \mathbb{P}(Z^\ast=1\mid Y_B^\ast=1,s_0)
+    &=
+    0.66+0.03
+    =0.69,
+    &
+    \mathbb{P}(Z^\ast=1\mid Y_B^\ast=0,s_0)
+    &=
+    0.09+0.22
+    =0.31.
+\end{align}
+
+Using the binary entropy $H(\cdot)$, the expected information gain for
+NAM A is
+\begin{align}
+    \operatorname{EIG}_{\mathrm{global}}(A)
+    &=
+    H(0.5)
+    -
+    \left[
+        0.5H(0.88)
+        +
+        0.5H(0.12)
+    \right],\\
+    &\approx
+    0.69-0.37,\\
+    &\approx
+    0.32.
+\end{align}
+Similarly,
+\begin{align}
+    \operatorname{EIG}_{\mathrm{global}}(B)
+    &=
+    H(0.5)
+    -
+    \left[
+        0.5H(0.69)
+        +
+        0.5H(0.31)
+    \right],\\
+    &\approx
+    0.69-0.62,\\
+    &\approx
+    0.07.
+\end{align}
+Thus, under global transfer, NAM A has the larger expected information
+gain.
+
+
+% =========================================================
+\section{Local transfer}
+\label{app:synthetic_local}
+% =========================================================
+
+Under the analogue-specific model, the local concordance structure derived
+in the main text results in
+\begin{equation}
+    \boldsymbol{\rho}_A
+    =
+    (0,\;0,\;0,\;0)^\top,
+    \qquad
+    \boldsymbol{\rho}_B
+    \approx
+    (4,\;4,\;4,\;4)^\top.
+\end{equation}
+The resulting analogue-specific predictive probabilities are therefore
+\begin{align}
+    \mathbb{P}(Y_A^\ast=1\mid H=i,s_0)
+    &=
+    (0.5,\;0.5,\;0.5,\;0.5),\\
+    \mathbb{P}(Y_B^\ast=1\mid H=i,s_0)
+    &=
+    (0.881,\;0.119,\;0.881,\;0.119).
+\end{align}
+
+Marginalising over the initial analogue distribution again gives
+\begin{equation}
+    \mathbb{P}(Y_A^\ast=1\mid s_0)
+    =
+    \mathbb{P}(Y_B^\ast=1\mid s_0)
+    =
+    0.5.
+\end{equation}
+
+For NAM A, $\rho_{i,A}=0$ for every analogue, so the candidate outcome
+has likelihood $0.5$ under every analogue hypothesis. Bayes' rule therefore
+leaves the analogue plausibilities unchanged for either possible outcome:
+\begin{align}
+    \mathbf{w}^{(1),A,1}
+    &=
+    (0.375,\;0.375,\;0.125,\;0.125),
+    &
+    \mathbf{w}^{(1),A,0}
+    &=
+    (0.375,\;0.375,\;0.125,\;0.125).
+\end{align}
+
+For NAM B, the transfer strengths remain approximately equal to the global
+value, giving
+\begin{align}
+    \mathbf{w}^{(1),B,1}
+    &=
+    (0.66,\;0.09,\;0.22,\;0.03),
+    &
+    \mathbf{w}^{(1),B,0}
+    &=
+    (0.09,\;0.66,\;0.03,\;0.22).
+\end{align}
+
+The corresponding prospective toxicity beliefs are
+\begin{align}
+    \mathbb{P}(Z^\ast=1\mid Y_A^\ast=1,s_0)
+    &=
+    0.375+0.125
+    =0.5,
+    &
+    \mathbb{P}(Z^\ast=1\mid Y_A^\ast=0,s_0)
+    &=
+    0.375+0.125
+    =0.5,
+    \\
+    \mathbb{P}(Z^\ast=1\mid Y_B^\ast=1,s_0)
+    &=
+    0.66+0.03
+    =0.69,
+    &
+    \mathbb{P}(Z^\ast=1\mid Y_B^\ast=0,s_0)
+    &=
+    0.09+0.22
+    =0.31.
+\end{align}
+
+Consequently, NAM A produces no reduction in toxicity uncertainty:
+\begin{align}
+    \operatorname{EIG}_{\mathrm{local}}(A)
+    &=
+    H(0.5)
+    -
+    \left[
+        0.5H(0.5)
+        +
+        0.5H(0.5)
+    \right],\\
+    &=0.
+\end{align}
+NAM B retains the same expected information gain as under the global
+model:
+\begin{align}
+    \operatorname{EIG}_{\mathrm{local}}(B)
+    &=
+    H(0.5)
+    -
+    \left[
+        0.5H(0.69)
+        +
+        0.5H(0.31)
+    \right],\\
+    &\approx0.07.
+\end{align}
+
+Thus, the detailed calculations give
+\begin{equation}
+    \operatorname{EIG}_{\mathrm{global}}(A)=0.32
+    >
+    \operatorname{EIG}_{\mathrm{global}}(B)=0.07,
+    \qquad
+    \operatorname{EIG}_{\mathrm{local}}(A)=0
+    <
+    \operatorname{EIG}_{\mathrm{local}}(B)=0.07,
+\end{equation}
+which produces the acquisition reversal discussed in the main text.

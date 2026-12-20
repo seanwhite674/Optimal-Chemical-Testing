@@ -1,0 +1,16 @@
+\begin{abstractlong}
+Chemical safety assessments combine multiple sources of evidence, including new approach methodologies (NAMs), to identify potential hazards. One way of combining these sources is through defined approaches, which use fixed decision procedures to determine what information is acquired and how it informs hazard classification. To move beyond these predefined procedures, this thesis develops a probabilistic sequential read-across framework for chemical hazard identification and applies it to skin sensitisation, allowing information acquisition and stopping decisions to adapt to the evolving evidence for an individual chemical.
+
+The read-across framework represents the candidate through a probability distribution over
+historical analogue chemicals, informed by chemical similarity and updated as NAM
+outcomes are observed. Building on an existing probabilistic read-across formulation, we introduce a local transfer model that uses local chemical context to assess the reliability of NAM responses, separating analogue plausibility from NAM transferability.
+
+The methods are evaluated on 167 chemicals with three NAM outcomes and binary
+skin-sensitisation labels. The best read-across model achieves an accuracy of~\(0.85\), compared with approximately~\(0.80\) for the best defined approach, while requiring fewer than two NAMs per chemical on average. The local transfer model achieves the strongest probabilistic performance and is the only read-across
+formulation to improve consistently as richer chemical information is introduced.
+The posterior toxicity belief also provides a model-based criterion for prioritising
+uncertain predictions for review, unlike the defined approaches. Reviewing the~\(30\%\) most uncertain predictions under the local model leaves only four incorrect predictions outside the review set. Non-myopic planning provides a modest further improvement in aggregate performance, but substantially changes acquisition pathways by accounting for future testing decisions.
+
+Overall, this thesis develops an adaptive sequential testing framework for chemical hazard identification and introduces a local transfer model that uses chemical context to improve predictive performance and the selection of NAM evidence.
+
+\end{abstractlong}

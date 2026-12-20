@@ -1,0 +1,112 @@
+% Preamble:
+% \usepackage{tikz}
+% \usetikzlibrary{arrows.meta,positioning}
+
+% =========================================================
+% Colours -- same as sequential framework
+% =========================================================
+
+\definecolor{outlineblue}{RGB}{39,65,115}
+\definecolor{assayfill}{RGB}{204,205,235}
+\definecolor{chemgreen}{RGB}{108,166,56}
+\definecolor{deepblue}{RGB}{28,27,112}
+
+% =========================================================
+% Uncertainty-based post-classification review
+% =========================================================
+
+\begin{tikzpicture}[
+    x=1cm,
+    y=1cm,
+    font=\small,
+    >=Latex,
+    arrow/.style={
+        ->,
+        line width=0.9pt,
+        draw=black
+    },
+    final/.style={
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=deepblue,
+        text=white,
+        minimum width=2.55cm,
+        minimum height=0.78cm,
+        align=center,
+        font=\bfseries\small,
+        inner sep=3pt
+    },
+    uncertainty/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=assayfill,
+        minimum width=2.85cm,
+        minimum height=0.78cm,
+        align=center,
+        inner sep=3pt
+    },
+    accept/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=2.5cm,
+        minimum height=0.75cm,
+        align=center,
+        inner sep=3pt
+    },
+    review/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=chemgreen,
+        text=white,
+        minimum width=2.50cm,
+        minimum height=0.75cm,
+        align=center,
+        inner sep=3pt
+    }
+]
+
+% =========================================================
+% NODES
+% =========================================================
+
+\node[final] (final) at (1.6,2.0)
+    {Final classification};
+
+\node[uncertainty] (uncertainty) at (5.6,2.0)
+    {Assess stopping\\uncertainty};
+
+\node[accept] (accept) at (9.7,3.0)
+    {Accept};
+
+\node[review] (review) at (9.7,1.0)
+    {Review};
+
+% =========================================================
+% FLOW
+% =========================================================
+
+\draw[arrow]
+    (final.east) -- (uncertainty.west);
+
+% Upper branch
+\draw[arrow]
+    (uncertainty.east)
+    -- ++(0.65,0)
+    |- (accept.west);
+
+% Lower branch
+\draw[arrow]
+    (uncertainty.east)
+    -- ++(0.65,0)
+    |- (review.west);
+
+\end{tikzpicture}
+

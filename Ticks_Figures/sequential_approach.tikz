@@ -1,0 +1,271 @@
+% =========================================================
+% Sequential information acquisition framework
+% =========================================================
+
+\definecolor{outlineblue}{RGB}{39,65,115}
+\definecolor{assayfill}{RGB}{204,205,235}
+\definecolor{chemgreen}{RGB}{108,166,56}
+\definecolor{deepblue}{RGB}{28,27,112}
+\definecolor{panelgrey}{RGB}{247,247,247}
+\definecolor{keygrey}{RGB}{232,232,232}
+
+\begin{tikzpicture}[
+    x=1cm,
+    y=1cm,
+    font=\small,
+    >=Latex,
+    arrow/.style={
+        ->,
+        line width=0.9pt,
+        draw=black
+    },
+    connector/.style={
+        line width=0.9pt,
+        draw=black
+    },
+    belief/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=assayfill,
+        minimum width=2.35cm,
+        minimum height=0.78cm,
+        align=center,
+        inner sep=3pt
+    },
+    evaluation/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=3.10cm,
+        minimum height=0.78cm,
+        align=center,
+        inner sep=3pt
+    },
+    choice/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=2.35cm,
+        minimum height=0.78cm,
+        align=center,
+        inner sep=3pt
+    },
+    assay/.style={
+        ellipse,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=assayfill,
+        minimum width=3.10cm,
+        minimum height=0.82cm,
+        align=center,
+        inner sep=2pt
+    },
+    stop/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=1.50cm,
+        minimum height=0.62cm,
+        align=center,
+        inner sep=2pt
+    },
+    experiment/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=white,
+        minimum width=2.55cm,
+        minimum height=0.75cm,
+        align=center,
+        inner sep=3pt
+    },
+    observation/.style={
+        rounded corners=3pt,
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=chemgreen,
+        text=white,
+        minimum width=2.35cm,
+        minimum height=0.75cm,
+        align=center,
+        inner sep=3pt
+    },
+    final/.style={
+        rectangle,
+        draw=outlineblue,
+        line width=0.9pt,
+        fill=deepblue,
+        text=white,
+        minimum width=2.35cm,
+        minimum height=0.78cm,
+        align=center,
+        font=\bfseries\small,
+        inner sep=3pt
+    },
+    paneltitle/.style={
+        font=\bfseries\small,
+        text=outlineblue
+    }
+]
+
+% =========================================================
+% PANEL BACKGROUND
+% =========================================================
+
+\draw[
+    draw=outlineblue!45,
+    line width=0.7pt,
+    fill=panelgrey,
+    rounded corners=3pt
+]
+    (0.30,-0.50) rectangle (14.20,9.10);
+
+
+% =========================================================
+% TITLE
+% =========================================================
+
+\node[
+    paneltitle
+] at (7.25,8.70)
+    {Sequential Information Acquisition};
+
+
+% =========================================================
+% TOP ROW
+% =========================================================
+
+\node[belief] (belief) at (2.00,7.30)
+    {Current belief};
+
+\node[evaluation] (evaluate) at (7.25,7.30)
+    {Evaluate candidate\\actions};
+
+\node[choice] (choose) at (12.40,7.30)
+    {Choose action};
+
+
+% ---------------------------------------------------------
+% Top-row arrows
+% ---------------------------------------------------------
+
+\draw[arrow]
+    (belief.east) -- (evaluate.west);
+
+\draw[arrow]
+    (evaluate.east) -- (choose.west);
+
+
+% =========================================================
+% AVAILABLE ACTIONS BOX
+% =========================================================
+
+\draw[
+    draw=outlineblue,
+    dashed,
+    line width=0.8pt,
+    fill=keygrey,
+    rounded corners=2pt
+]
+    (3.15,3.45) rectangle (11.35,5.85);
+
+\node[
+    font=\bfseries\small
+] at (7.25,5.48)
+    {Available actions};
+
+
+% ---------------------------------------------------------
+% Choose action -> centre of available actions box
+% ---------------------------------------------------------
+
+\draw[connector]
+    (choose.south) -- (12.40,6.35);
+
+\draw[connector]
+    (12.40,6.35) -- (7.25,6.35);
+
+\draw[arrow]
+    (7.25,6.35) -- (7.25,5.85);
+
+
+% =========================================================
+% ACTIONS
+% =========================================================
+
+\node[stop] (stop) at (4.65,4.40)
+    {Stop};
+
+\node[assay] (acquire) at (8.65,4.40)
+    {Acquire NAM $t$\\[-1pt]
+     {\footnotesize $t\in\mathcal{U}_k$}};
+
+
+% =========================================================
+% STOPPING PATH
+% =========================================================
+
+\node[final] (final) at (4.65,2.35)
+    {Final classification};
+
+\draw[arrow]
+    (stop.south) -- (final.north);
+
+
+% =========================================================
+% BOTTOM ROW
+% =========================================================
+
+\node[belief] (update) at (2.00,0.70)
+    {Update belief};
+
+\node[observation] (observe) at (6.90,0.70)
+    {Observe outcome};
+
+\node[experiment] (run) at (11.65,0.70)
+    {Run selected NAM};
+
+
+% =========================================================
+% ACQUIRE NAM -> RUN SELECTED NAM
+% =========================================================
+
+\draw[connector]
+    (acquire.south) -- (8.65,3.05);
+
+\draw[connector]
+    (8.65,3.05) -- (11.65,3.05);
+
+\draw[arrow]
+    (11.65,3.05) -- (run.north);
+
+
+% =========================================================
+% BOTTOM-ROW FLOW
+% =========================================================
+
+\draw[arrow]
+    (run.west) -- (observe.east);
+
+\draw[arrow]
+    (observe.west) -- (update.east);
+
+
+% =========================================================
+% RETURN TO CURRENT BELIEF
+% =========================================================
+
+\draw[arrow]
+    (update.north) -- (belief.south);
+
+\end{tikzpicture}
