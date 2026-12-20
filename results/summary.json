@@ -1,0 +1,111 @@
+{
+  "dataset": {
+    "description": "Skin sensitisation panel (proprietary Lhasa Limited dataset; raw data omitted)",
+    "n_chemicals": 167,
+    "n_nams": 3,
+    "nams": ["DPRA (NAM1)", "KeratinoSens (NAM2)", "h-CLAT (NAM3)"],
+    "evaluation_protocol": "Nested leave-one-out CV (167 outer folds; inner LOO hyperparameter selection with analogue library isolation)"
+  },
+  "overall_endpoint_prior": {
+    "global_rho": {
+      "accuracy": 0.832,
+      "avg_nams": 1.671,
+      "fp": 21,
+      "fn": 7,
+      "brier": 0.120,
+      "cross_entropy": 0.391,
+      "settings_searched": 168
+    },
+    "nam_level_rho_t": {
+      "accuracy": 0.808,
+      "avg_nams": 1.563,
+      "fp": 22,
+      "fn": 10,
+      "brier": 0.151,
+      "cross_entropy": 0.671,
+      "settings_searched": 8232
+    },
+    "local_rho_it_neff_full_tau5": {
+      "accuracy": 0.850,
+      "avg_nams": 1.695,
+      "fp": 19,
+      "fn": 6,
+      "brier": 0.100,
+      "cross_entropy": 0.327,
+      "settings_searched": 1440,
+      "loo_tuned_brier": 0.092,
+      "optimism": 0.008
+    },
+    "oecd_2_of_3": {
+      "accuracy": 0.760,
+      "avg_nams": 2.327,
+      "fp": 5,
+      "fn": 35,
+      "brier": null
+    },
+    "oecd_ke3_1": {
+      "accuracy": 0.796,
+      "avg_nams": 1.407,
+      "fp": 12,
+      "fn": 22,
+      "brier": null
+    }
+  },
+  "myopic_vs_nonmyopic_local": {
+    "myopic_eig_kl": {
+      "accuracy": 0.850,
+      "avg_nams": 1.695,
+      "fp": 19,
+      "fn": 6,
+      "brier": 0.100,
+      "cross_entropy": 0.327
+    },
+    "nonmyopic_bellman_dp_entropy": {
+      "accuracy": 0.856,
+      "avg_nams": 2.180,
+      "fp": 15,
+      "fn": 9,
+      "brier": 0.094,
+      "cross_entropy": 0.308,
+      "loo_tuned_brier": 0.089,
+      "optimism": 0.005
+    },
+    "initial_choice_difference_pct": 56.3,
+    "final_classification_differences": 11
+  },
+  "chemical_information_ladder": {
+    "nam_only": {
+      "global": {"brier": 0.1116, "accuracy": 0.8623, "avg_nams": 1.8144},
+      "nam_level": {"brier": 0.1187, "accuracy": 0.8144, "avg_nams": 1.8743},
+      "local_const": {"brier": 0.1222, "accuracy": 0.8623, "avg_nams": 2.9940},
+      "local_neff_full_tau5": {"brier": 0.1519, "accuracy": 0.7485, "avg_nams": 2.9401}
+    },
+    "fingerprint_only": {
+      "global": {"brier": 0.1242, "accuracy": 0.8443, "avg_nams": 1.8323},
+      "nam_level": {"brier": 0.1349, "accuracy": 0.8263, "avg_nams": 1.6946},
+      "local_const": {"brier": 0.1201, "accuracy": 0.8443, "avg_nams": 2.0120},
+      "local_neff_full_tau5": {"brier": 0.1105, "accuracy": 0.8503, "avg_nams": 2.1437}
+    },
+    "endpoint": {
+      "global": {"brier": 0.1205, "accuracy": 0.8323, "avg_nams": 1.6707},
+      "nam_level": {"brier": 0.1506, "accuracy": 0.8084, "avg_nams": 1.5629},
+      "local_const": {"brier": 0.0971, "accuracy": 0.8443, "avg_nams": 1.7665},
+      "local_neff_full_tau5": {"brier": 0.0999, "accuracy": 0.8503, "avg_nams": 1.6946}
+    }
+  },
+  "uncertainty_review_30pct": {
+    "description": "Incorrect predictions remaining outside the top-30% highest stopping-entropy review set",
+    "local_errors_remaining": 4,
+    "global_errors_remaining": 9,
+    "nam_level_errors_remaining": 14,
+    "stopping_entropy_auc": {
+      "global": 0.793,
+      "nam_level": 0.662,
+      "local": 0.845
+    }
+  },
+  "policy_shift_global_vs_local": {
+    "initial_choice_difference_pct": 29.4,
+    "final_classification_differences": 9
+  }
+}
