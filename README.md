@@ -1,6 +1,6 @@
 # Adaptive Sequential Testing with Local Chemical Context for Hazard Identification
 
-**Seán White** — M.Sc. Dissertation in Mathematical Modelling and Scientific Computing, University of Oxford (**Distinction**) · PhD in Machine Learning, Imperial College London
+> Repository for my **Distinction** M.Sc. dissertation in Mathematical Modelling and Scientific Computing at the University of Oxford.
 
 Assessing whether a new chemical is hazardous cannot rely on direct human testing, so safety teams combine costly laboratory assays (New Approach Methodologies, NAMs) using fixed decision checklists such as OECD Guideline 497. This project replaces those rigid rules with a probabilistic sequential framework that adapts to each individual chemical — deciding **which lab test to run next**, **when there is enough evidence to stop**, and **which uncertain cases to flag for human review**. Evaluated on $N = 167$ skin-sensitisation chemicals under leak-free nested leave-one-out cross-validation, the model outperforms regulatory baselines in both accuracy and safety while running fewer than two tests per chemical on average.
 
