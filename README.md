@@ -2,6 +2,8 @@
 
 > Repository for my dissertation completed as part of my M.Sc. in Mathematical Modelling and Scientific Computing at the University of Oxford, in which I received a **Distinction**.
 
+📄 **[Read the full thesis (PDF)](docs/thesis.pdf)**
+
 Assessing whether a new chemical is hazardous cannot rely on direct human testing, so safety teams combine costly laboratory assays (New Approach Methodologies, NAMs) using fixed decision checklists such as OECD Guideline 497. This project replaces those rigid rules with a probabilistic sequential framework that adapts to each individual chemical — deciding **which lab test to run next**, **when there is enough evidence to stop**, and **which uncertain cases to flag for human review**. Evaluated on $N = 167$ skin-sensitisation chemicals under leak-free nested leave-one-out cross-validation, the model outperforms regulatory baselines in both accuracy and safety while running fewer than two tests per chemical on average.
 
 ---
@@ -69,6 +71,7 @@ A greedy (myopic) policy always picks the single test with the largest immediate
 ├── src/            # Core read-across models, Bellman DP solver, nested LOO CV & diagnostics
 ├── notebooks/      # Synthetic demo + curated figure scripts (outputs stripped)
 ├── assets/         # Rendered thesis figures used in this README
+├── docs/           # Compiled thesis PDF
 ├── results/        # Privacy-safe aggregate nested-LOO metrics (summary.json)
 ├── Thesis/         # Full Oxford M.Sc. thesis LaTeX source & full benchmark tables
 └── requirements.txt

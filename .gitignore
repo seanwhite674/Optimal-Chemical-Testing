@@ -63,4 +63,6 @@ transition_table.csv
 *.toc
 *.synctex.gz
 *.pdf
+!docs/
+!docs/*.pdf
 .overleaf/
